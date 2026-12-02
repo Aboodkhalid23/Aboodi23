@@ -11,3 +11,5 @@ if [ -f /root/.ccr/ca-bundle.crt ]; then
     { echo "# ccr-proxy-ca"; cat /root/.ccr/ca-bundle.crt; } >> "$CERT"
   fi
 fi
+# ريموشن (أداة الإنتاج الأساسية): كل فيديو وموشن وصورة وصوت ينصنع بيها، فتنجهز بكل جلسة
+"$(dirname "$0")"/motion-kit.sh overlay >/dev/null 2>&1 || true
