@@ -33,3 +33,4 @@ studio/camera/private/
 
 # نسخ العمل المؤقتة للوكلاء
 .claude/worktrees/
+tools-cache/

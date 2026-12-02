@@ -21,3 +21,8 @@ if [ -d "$(dirname "$0")/../motion/_overlay/node_modules" ] && [ ! -d "$(dirname
      @remotion/shapes@$V @remotion/paths@$V @remotion/media-utils@$V @remotion/captions@$V @remotion/install-whisper-cpp@$V \
      @remotion/google-fonts@$V @remotion/layout-utils@$V three @react-three/fiber@8 lottie-web d3-geo topojson-client world-atlas) >/dev/null 2>&1 || true
 fi
+# مساعدين الإنتاج للفيديو المصوّر (scripts/polish.sh): قص السكتات، كشف اللقطات، تحليل الصوت والإيقاع، شيل الخلفية، تتبّع الوجه
+pip install -q auto-editor scenedetect opencv-python-headless librosa pyloudnorm "rembg[cpu]" mediapipe >/dev/null 2>&1 || true
+# نموذج تنظيف الصوت بالذكاء (RNNoise)
+ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+[ -f "$ROOT_DIR/tools-cache/sh.rnnn" ] || { mkdir -p "$ROOT_DIR/tools-cache" && curl -sSfL -o "$ROOT_DIR/tools-cache/sh.rnnn" https://raw.githubusercontent.com/GregorR/rnnoise-models/master/somnolent-hogwash-2018-09-01/sh.rnnn; } >/dev/null 2>&1 || true
