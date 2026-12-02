@@ -881,6 +881,19 @@ h1,h2,h3,b{line-height:1.45}
 .pqb{width:34px;height:34px;border-radius:50%;border:0;background:var(--s2);color:var(--fg);font-size:20px;font-weight:800;flex:none}.pqb.p{background:var(--grad);color:#1a1000}.pqn{width:22px;text-align:center;font-size:17px}
 .sres{margin-top:12px;background:var(--s2);border-radius:18px;padding:14px;text-align:center;display:flex;flex-direction:column;gap:8px}.sbar{height:10px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden}.sbar i{display:block;height:100%;background:var(--grad);border-radius:6px;transition:width .5s cubic-bezier(.22,1,.36,1)}
 .scoops{display:flex;justify-content:center;gap:10px}.scoops span{font-size:30px;filter:grayscale(1) opacity(.25);transition:all .4s cubic-bezier(.34,1.56,.64,1)}.scoops span.on{filter:none;transform:scale(1.15)}
+
+/* ===== v37: شاشة التمرين أسهل ===== */
+.clip img.f{object-fit:contain!important;animation:none!important;z-index:1}.clip img.f.b{animation:cf 2.8s ease-in-out infinite!important}
+.clip img.bg{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);object-fit:cover;filter:blur(18px) brightness(.45);animation:none!important;z-index:0}
+.clip .cph,.clip .off{z-index:2}
+.stage{height:min(40vh,380px)!important}
+.wst{display:grid;grid-template-columns:30px 1fr 30px;gap:4px;align-items:center}.stp{width:30px;height:30px;border-radius:50%;border:0;background:var(--s2);color:var(--fg);font-size:18px;font-weight:800;padding:0}
+.set{grid-template-columns:26px 1.4fr 1fr 48px!important}
+.bigok{width:100%;border:0;border-radius:20px;padding:16px;font-size:18px;font-weight:800;font-family:var(--fd);background:linear-gradient(135deg,#34c759,#1f9e45);color:#fff;box-shadow:0 8px 22px rgba(52,199,89,.3)}
+.alldone{text-align:center;color:#34c759;font-weight:800;padding:8px}
+.hw summary{cursor:pointer}
+.nextx{display:flex;align-items:center;gap:12px;background:var(--s1);border:1px solid rgba(255,170,40,.3);border-radius:18px;padding:8px;color:var(--fg);text-align:right;width:100%}.nextx img{width:64px;height:52px;border-radius:12px;object-fit:cover;flex:none}.nextx small{display:block;color:var(--g);font-weight:800;font-size:12px}.nextx b{font-size:15px}.nextx>span{font-size:22px;color:var(--g)}
+#player .ov{z-index:5}#player .fade{z-index:3}.pclip .off{display:none}.pclip .cph{bottom:14px}
 </style>
 </head>
 <body>
@@ -909,6 +922,6 @@ h1,h2,h3,b{line-height:1.45}
 </div></nav>
 <div id="screen" class="screen" hidden></div>
 <div id="player" class="player" hidden></div>
-<script type="module" src="app.js?v=36"></script>
+<script type="module" src="app.js?v=37"></script>
 </body>
 </html>

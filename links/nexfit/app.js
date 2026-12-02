@@ -253,7 +253,7 @@ function killAnims() { anims.forEach(a => { try { a.dispose(); } catch (e) {} })
 const MNAME = { chest: 'الصدر', back: 'الظهر', shoulders: 'الكتف', traps: 'الترابيس', biceps: 'البايسبس', triceps: 'الترايسبس', forearms: 'الساعد', abs: 'البطن', obliques: 'الخواصر', quads: 'الفخذ الأمامي', hamstrings: 'الفخذ الخلفي', glutes: 'المؤخرة', calves: 'السمانة', lowerback: 'أسفل الظهر', hipflex: 'الورك' };
 const vframe = (id, cls = 'vid') => `<div class="${cls}"><iframe src="https://www.youtube-nocookie.com/embed/${VID[id]}?autoplay=1&mute=1&loop=1&playlist=${VID[id]}&playsinline=1&rel=0&modestbranding=1" title="فيديو الحركة" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`;
 const HAS = new Set(CLIP);
-const clipEl = (id, cls = 'clip') => `<div class="${cls}"><img src="img/clip/${id}-0.webp" alt=""><img class="b" src="img/clip/${id}-1.webp" alt=""><span class="cph"><i></i><span class="lb"><b class="p0">البداية</b><b class="p1">النهاية</b></span></span><span class="off">✓ يشتغل بدون نت</span></div>`;
+const clipEl = (id, cls = 'clip') => `<div class="${cls}"><img class="bg" src="img/clip/${id}-0.webp" alt="" aria-hidden="true"><img class="f" src="img/clip/${id}-0.webp" alt=""><img class="f b" src="img/clip/${id}-1.webp" alt=""><span class="cph"><i></i><span class="lb"><b class="p0">البداية</b><b class="p1">النهاية</b></span></span><span class="off">✓ يشتغل بدون نت</span></div>`;
 function exInfo(id) {
   const e = EX[id];
   return `${HAS.has(id) ? clipEl(id) : VID[id] ? vframe(id) : `<div class="anim"><canvas id="ac"></canvas><span class="ph"><i></i><span id="aph">استعد</span></span></div>`}
@@ -281,16 +281,18 @@ function renderPlayer() {
   const doneEx = SES.sets.map(s => s.every(z => z.ok)); const C = 2 * Math.PI * 22, frac = (SES.k + 1) / n;
   const cur = sets.findIndex(s => !s.ok);
   P.hidden = false; document.body.style.overflow = 'hidden';
-  P.innerHTML = `<div class="stage">${HAS.has(x.id) ? clipEl(x.id, 'clip pclip') : VID[x.id] ? vframe(x.id, 'pvid') : '<canvas id="pc"></canvas>'}<div class="fade"></div><div class="ov"><div class="row between"><button class="ib" data-pclose aria-label="طلّع">${I.x}</button><div class="row"><button class="ib" data-swap="${x.id}" aria-label="بدّل التمرين">⇄</button><button class="ib" data-slow aria-label="أبطأ">${I.slow}</button><button class="ib" data-info="${x.id}" aria-label="الشرح">${I.info}</button></div></div>
-   <span class="ph"><i></i><span id="pph">استعد</span></span></div></div>
+  P.innerHTML = `<div class="stage">${HAS.has(x.id) ? clipEl(x.id, 'clip pclip') : VID[x.id] ? vframe(x.id, 'pvid') : '<canvas id="pc"></canvas>'}<div class="fade"></div><div class="ov"><div class="row between"><button class="ib" data-pclose aria-label="طلّع">${I.x}</button><div class="row"><button class="ib" data-swap="${x.id}" aria-label="بدّل التمرين">⇄</button>${HAS.has(x.id) || VID[x.id] ? '' : `<button class="ib" data-slow aria-label="أبطأ">${I.slow}</button>`}<button class="ib" data-info="${x.id}" aria-label="الشرح">${I.info}</button></div></div>
+   ${HAS.has(x.id) || VID[x.id] ? '' : '<span class="ph"><i></i><span id="pph">استعد</span></span>'}</div></div>
   <div class="ploop">
    ${S.last[x.id] ? `<div class="lastt"><span>المرة الفاتتة</span><b class="num">${S.last[x.id].map(z => AR(z.w) + '×' + AR(z.r)).join('  ')}</b></div>` : `<div class="lastt"><span>أول مرة</span><b>ابدي خفيف وتعلّم الحركة</b></div>`}
    <div class="row between"><div><h2>${e.n}${e.star ? ' ⭐' : ''}</h2><p class="xs mut">${e.gym}</p></div><span class="pill g num">${AR(sets.length)} × ${rng(x.r)}${e.sec ? ' ث' : ''}</span></div>
-   ${sets.map((s, j) => `<div class="set ${s.ok ? 'done' : ''}"><span class="i ${j === cur ? 'cur' : ''}">${j === cur ? '●' : AR(j + 1)}</span>${!e.w0 ? `<div class="pillin"><span>${e.sec ? 'وزن الجسم' : 'بدون وزن'}</span></div>` : `<label class="pillin"><input inputmode="decimal" data-w="${j}" value="${s.w}" aria-label="الوزن"><span>كغم</span></label>`}<label class="pillin"><input inputmode="numeric" data-r="${j}" value="${s.r}" aria-label="العدّات"><span>${e.sec ? 'ث' : '×'}</span></label><button class="ok" data-ok="${j}" aria-label="خلصت السِت">${I.check}</button></div>`).join('')}
+   ${sets.map((s, j) => `<div class="set ${s.ok ? 'done' : ''}"><span class="i ${j === cur ? 'cur' : ''}">${j === cur ? '●' : AR(j + 1)}</span>${!e.w0 ? `<div class="pillin"><span>${e.sec ? 'وزن الجسم' : 'بدون وزن'}</span></div>` : `<div class="wst"><button class="stp" data-wstep="${j}:-1" aria-label="أخف">−</button><label class="pillin"><input inputmode="decimal" data-w="${j}" value="${s.w}" aria-label="الوزن"><span>كغم</span></label><button class="stp" data-wstep="${j}:1" aria-label="أثقل">+</button></div>`}<label class="pillin"><input inputmode="numeric" data-r="${j}" value="${s.r}" aria-label="العدّات"><span>${e.sec ? 'ث' : '×'}</span></label><button class="ok" data-ok="${j}" aria-label="خلصت السِت">${I.check}</button></div>`).join('')}
+   ${cur >= 0 ? `<button class="bigok" data-ok="${cur}">✓ خلصت السِت ${cur + 1} من ${sets.length}</button>` : `<div class="alldone">✓ خلصت كل سِتات هذا التمرين</div>`}
+   <details class="card hw"><summary><b>📋 شلون تسويه</b> <span class="xs mut">(4 خطوات)</span></summary><div class="steps sm" style="margin-top:8px">${e.st.map(t => `<p>${t}</p>`).join('')}</div>${e.bad.length ? `<div class="bad sm col" style="margin-top:6px">${e.bad.map(t => `<p>${t}</p>`).join('')}</div>` : ''}</details>
    ${SES.k === 0 && x.w ? `<div class="warm">🔥 <b>سِتات إحماء قبل:</b> <span class="num">${Math.round(x.w * .5 * 2) / 2}</span> كغم × 10، وبعدها <span class="num">${Math.round(x.w * .75 * 2) / 2}</span> كغم × 5. ما تنحسب.</div>` : ''}
    ${SES.deload ? '<div class="warm">🌿 أسبوع تخفيف: نفس الحركة بوزن أخف 15٪. جسمك يرتاح ويرجع أقوى.</div>' : ''}
    <p class="xs mut" style="text-align:center">خلي <b>1-2 عدّة بالخزان</b>: آخر عدّة صعبة بس حركتها صحيحة. ونزول الوزن على مهلك 3 ثواني. بعد كل سِت اضغط ✓ ويبدي وكت الراحة (${x.rest} ثانية)</p>
-   ${SES.k < n - 1 ? `<button class="btn wide" data-pnext>التمرين الجاي</button>` : `<button class="btn wide" data-pfinish>خلصت اليوم 🎉</button>`}
+   ${SES.k < n - 1 ? `<button class="nextx" data-pnext><img src="img/clip/${SES.items[SES.k + 1].id}-0.webp" onerror="this.src='img/ex3d/${SES.items[SES.k + 1].id}.jpg'" alt=""><div class="grow"><small>التمرين الجاي</small><b>${EX[SES.items[SES.k + 1].id].n}</b></div><span>‹</span></button>` : `<button class="btn wide" data-pfinish>خلصت اليوم 🎉</button>`}
    <div style="height:8px"></div>
   </div>
   <div class="pbar"><div class="ringp"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" style="stroke:var(--s3)" stroke-width="5" fill="none"/><circle cx="26" cy="26" r="22" stroke="var(--g)" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - frac)}"/></svg><b class="num">${AR(SES.k + 1)}/${AR(n)}</b></div>
@@ -301,7 +303,7 @@ function renderPlayer() {
 let restT, ac;
 function rest(sec) {
   clearInterval(restT); let left = sec, all = sec; const o = document.createElement('div'); o.className = 'rest-ov'; document.body.append(o); const C = 2 * Math.PI * 100;
-  const paint = () => { o.innerHTML = `<h2>ارتاح وتنفّس</h2><div class="ring"><svg viewBox="0 0 230 230"><circle cx="115" cy="115" r="100" style="stroke:var(--s3)" stroke-width="14" fill="none"/><circle cx="115" cy="115" r="100" stroke="#ff2d3d" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - left / all)}"/></svg><b class="num">${AR(left)}</b></div><p class="mut sm">اشرب شوية مي</p><div class="row"><button class="btn ghost" data-plus>+15 ثانية</button><button class="btn" data-skip>كمّل</button></div>`; };
+  const paint = () => { o.innerHTML = `<h2>ارتاح وتنفّس</h2><div class="ring"><svg viewBox="0 0 230 230"><circle cx="115" cy="115" r="100" style="stroke:var(--s3)" stroke-width="14" fill="none"/><circle cx="115" cy="115" r="100" stroke="#ffa41b" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - left / all)}"/></svg><b class="num">${AR(left)}</b></div><p class="mut sm">اشرب شوية مي</p><div class="row"><button class="btn ghost" data-plus>+15 ثانية</button><button class="btn" data-skip>كمّل</button></div>`; };
   paint(); o.onclick = ev => { if (ev.target.closest('[data-plus]')) { left += 15; all += 15; paint(); } if (ev.target.closest('[data-skip]')) { clearInterval(restT); o.remove(); } };
   restT = setInterval(() => { left--; if (left <= 0) { clearInterval(restT); o.remove(); beep(); toast('يلا السِت الجاي 💪'); return; } paint(); }, 1000);
 }
@@ -774,7 +776,7 @@ function openBan(i) {
 }
 
 /* ================= أنا ================= */
-const VERSION = '36';
+const VERSION = '37';
 function weightInfo() {
   const start = S.startW || (S.weights[0]?.w) || +S.w || 52, goal = +S.goal || 62, cur = curW();
   const ms = [start + 1, start + 3, start + 5, start + 7].filter(x => x < goal).concat([goal]).map(x => +x.toFixed(1));
@@ -1043,6 +1045,7 @@ document.addEventListener('click', e => {
   if ('pnext' in d) { SES.k++; renderPlayer(); return; }
   if (d.pgo != null) { SES.k = +d.pgo; renderPlayer(); return; }
   if ('pfinish' in d) { finishDay(); return; }
+  if (d.wstep) { const [j, v] = d.wstep.split(':'), x = SES.items[SES.k], st = SES.sets[SES.k], inc = EX[x.id].inc || 1; for (let q = +j; q < st.length; q++) { if (q > +j && st[q].ok) continue; st[q].w = Math.max(0, +((+st[q].w || 0) + +v * inc).toFixed(1)); const inp = document.querySelector(`[data-w="${q}"]`); if (inp) inp.value = st[q].w; if (q === +j) haptic(); if (+v < 0 || q > +j && false) {} } return; }
   if (d.ok != null) { const s = SES.sets[SES.k][+d.ok]; s.ok = !s.ok; const left = SES.sets[SES.k].filter(x => !x.ok).length; const x = SES.items[SES.k]; if (s.ok && left && x.rest) rest(x.rest); if (s.ok && !left) toast('خلصت هذا التمرين 💪'); const a = anims[0]; renderPlayerSets(); return; }
   if (d.yt) { b.outerHTML = `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${d.yt}?autoplay=1&playsinline=1&rel=0" title="فيديو شرح" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`; return; }
   if (d.eval != null) { openEval(); return; }
