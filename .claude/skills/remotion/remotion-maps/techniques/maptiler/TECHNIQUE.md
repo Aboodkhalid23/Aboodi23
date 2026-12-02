@@ -52,7 +52,7 @@ For the implementation, read **`references/render-stability.md`** before buildin
 - Keep pitch and bearing constant for a fixed plate. This technique does not implement a genuine changing 3D camera.
 - Verify the moving preview and a short rendered MP4 before approving a beat. If any basemap detail wavers, switch to the fixed-plate pattern; do not try to solve it with tile retries or camera easing.
 
-## Keep it minimal
+## Keep it minmal
 
 Strip clutter on `load`: remove `symbol` layers (place labels) and `/other border/i` (admin-1 inner borders); hide the logo via CSS. Keep country + disputed borders.
 
