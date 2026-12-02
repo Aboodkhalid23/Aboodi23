@@ -13,3 +13,11 @@ if [ -f /root/.ccr/ca-bundle.crt ]; then
 fi
 # ريموشن (أداة الإنتاج الأساسية): كل فيديو وموشن وصورة وصوت ينصنع بيها، فتنجهز بكل جلسة
 "$(dirname "$0")"/motion-kit.sh overlay >/dev/null 2>&1 || true
+# إضافات ريموشن المجانية: انتقالات، رسوم Lottie، ثلاثي الأبعاد، خرائط العالم، ترجمة تلقائية بالذكاء، أشكال وخطوط تترسم، موجات صوت
+if [ -d "$(dirname "$0")/../motion/_overlay/node_modules" ] && [ ! -d "$(dirname "$0")/../motion/_overlay/node_modules/@remotion/three" ]; then
+  (cd "$(dirname "$0")/../motion/_overlay" && V=$(node -p "require('remotion/package.json').version") && \
+   npm install --no-audit --no-fund --loglevel=error \
+     @remotion/transitions@$V @remotion/lottie@$V @remotion/three@$V @remotion/noise@$V @remotion/motion-blur@$V \
+     @remotion/shapes@$V @remotion/paths@$V @remotion/media-utils@$V @remotion/captions@$V @remotion/install-whisper-cpp@$V \
+     @remotion/google-fonts@$V @remotion/layout-utils@$V three @react-three/fiber@8 lottie-web d3-geo topojson-client world-atlas) >/dev/null 2>&1 || true
+fi

@@ -21,6 +21,7 @@
 - الصور الثابتة بـ`npx remotion still`، والفيديو بـ`npx remotion render`، والصوت بمكوّنات الصوت داخل ريموشن.
 - ريموشن يتجهز تلقائياً ببداية كل جلسة (`scripts/setup-tools.sh` يشغّل `scripts/motion-kit.sh overlay`). المشروع الأساسي بـ`motion/_overlay`، ومشروع جديد بـ`scripts/motion-kit.sh new <اسم>`.
 - السكيلزات المرجعية للشغل: `remotion` و`remotion-motion-graphics` و`remotion-graphics` و`motion-taste` و`motion-review-loop` و`motion-sound`.
+- **إضافات ريموشن المثبتة** (تتنزل تلقائياً بـ`motion/_overlay`): انتقالات احترافية (`@remotion/transitions`)، رسوم جاهزة من LottieFiles (`@remotion/lottie`)، ثلاثي الأبعاد مثل كرة أرضية وشعارات مجسمة (`@remotion/three`)، خرائط العالم بدون مفتاح (`d3-geo` و`world-atlas`)، ترجمة تلقائية كلمة بكلمة من صوته (`@remotion/captions` ويا whisper)، أشكال وخطوط تترسم (`shapes` و`paths`)، حركة طبيعية وضبابية حركة (`noise` و`motion-blur`)، موجات تتحرك ويا الصوت (`media-utils`)، وكل خطوط گوگل (`google-fonts`).
 - **هاي القاعدة تغلب** أي سطر بالجدول الجاي، أو أي سكيل أو موظف، يذكر أداة إنتاج ثانية: السكيلزات هناك للأفكار والذوق بس، والصنع نفسه بريموشن.
 - صاحب القناة يمنتج ببرنامج بحاسبته؛ ريموشن يطلّع المقاطع الجاهزة الي يسحبها لبرنامجه.
 
