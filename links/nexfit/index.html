@@ -2,9 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>NEXFIT</title>
-<meta name="theme-color" content="#09090b">
+<meta name="theme-color" content="#121215"><meta name="color-scheme" content="dark light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Oswald:wght@500;600;700&display=swap">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
-<script>try{var _S=JSON.parse(localStorage.getItem("coach-v4")||"{}"),_F={cairo:["Cairo","Cairo:wght@400;500;600;700;800;900"],tajawal:["Tajawal","Tajawal:wght@400;500;700;800;900"],plex:["IBM Plex Sans Arabic","IBM+Plex+Sans+Arabic:wght@400;500;600;700"],kufi:["Noto Kufi Arabic","Noto+Kufi+Arabic:wght@400;500;600;700;800;900"],almarai:["Almarai","Almarai:wght@400;700;800"],readex:["Readex Pro","Readex+Pro:wght@400;500;600;700"]}[_S.font];if(_F){document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family='+_F[1]+'&display=swap">');document.documentElement.style.setProperty("--fd","'"+_F[0]+"',system-ui,sans-serif");document.documentElement.style.setProperty("--fb","'"+_F[0]+"',system-ui,sans-serif");}if(_S.fz)document.documentElement.style.setProperty("--z",_S.fz);var _t=_S.theme||"dark";if(_t==="auto")_t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=_t;}catch(e){}</script>
+<script>try{var _S=JSON.parse(localStorage.getItem("coach-v4")||"{}");if(!_S.font||_S.font==="system"){var _sys="-apple-system,'SF Arabic','SF Pro Text',system-ui,'Vazirmatn',sans-serif";document.documentElement.style.setProperty("--fd",_sys);document.documentElement.style.setProperty("--fb",_sys);}var _F={cairo:["Cairo","Cairo:wght@400;500;600;700;800;900"],tajawal:["Tajawal","Tajawal:wght@400;500;700;800;900"],plex:["IBM Plex Sans Arabic","IBM+Plex+Sans+Arabic:wght@400;500;600;700"],kufi:["Noto Kufi Arabic","Noto+Kufi+Arabic:wght@400;500;600;700;800;900"],almarai:["Almarai","Almarai:wght@400;700;800"],readex:["Readex Pro","Readex+Pro:wght@400;500;600;700"]}[_S.font];if(_F){document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family='+_F[1]+'&display=swap">');document.documentElement.style.setProperty("--fd","'"+_F[0]+"',system-ui,sans-serif");document.documentElement.style.setProperty("--fb","'"+_F[0]+"',system-ui,sans-serif");}if(_S.fz)document.documentElement.style.setProperty("--z",_S.fz);var _t=_S.theme||"dark";if(_t==="auto")_t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=_t;}catch(e){}</script>
 <style>
 /* هوية NEXFIT: أسود وأحمر وفضي مثل اللوغو، خط فازير يدعم كل الحروف العراقية */
 :root{
@@ -894,6 +894,25 @@ h1,h2,h3,b{line-height:1.45}
 .hw summary{cursor:pointer}
 .nextx{display:flex;align-items:center;gap:12px;background:var(--s1);border:1px solid rgba(255,170,40,.3);border-radius:18px;padding:8px;color:var(--fg);text-align:right;width:100%}.nextx img{width:64px;height:52px;border-radius:12px;object-fit:cover;flex:none}.nextx small{display:block;color:var(--g);font-weight:800;font-size:12px}.nextx b{font-size:15px}.nextx>span{font-size:22px;color:var(--g)}
 #player .ov{z-index:5}#player .fade{z-index:3}.pclip .off{display:none}.pclip .cph{bottom:14px}
+
+/* ===== v38: إحساس تطبيق حقيقي ===== */
+input,textarea,select{font-size:16px!important}
+button,a,[role=button],label{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.screen,.ploop,.hs{overscroll-behavior:contain}
+/* شاشة التثبيت */
+#ig{position:fixed;inset:0;z-index:900;background:rgba(10,10,12,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:flex;align-items:flex-end;animation:fade .3s ease}
+#ig .sh2{width:100%;background:var(--s1);border-radius:28px 28px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;animation:sheetUp .5s cubic-bezier(.22,1,.36,1);border-top:1px solid var(--line)}
+#ig .grab{width:40px;height:5px;border-radius:3px;background:var(--s3);margin:0 auto 4px}
+#ig .ico{width:76px;height:76px;border-radius:20px;margin:0 auto;box-shadow:0 10px 30px rgba(255,150,20,.3)}
+#ig h2{text-align:center;font-size:21px}#ig p.c{text-align:center;color:var(--mut);font-size:14px;margin-top:-6px}
+.igs{display:flex;flex-direction:column;gap:10px}.igs div{display:flex;align-items:center;gap:12px;background:var(--s2);border-radius:16px;padding:12px}.igs b.n{width:28px;height:28px;border-radius:50%;background:var(--grad);color:#1a1000;display:grid;place-items:center;flex:none;font-size:14px}.igs span.k{display:inline-flex;align-items:center;gap:4px;background:var(--s3);border-radius:8px;padding:2px 8px;font-weight:700}
+.igs svg{width:18px;height:18px;color:#0a84ff}
+#ig .arrow{position:fixed;bottom:calc(6px + env(safe-area-inset-bottom,0px));left:50%;margin-left:-14px;font-size:28px;color:var(--g);animation:bob 1s ease-in-out infinite;z-index:901}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+/* أرقامك بالتمرين */
+.prs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.prs div{background:var(--s2);border-radius:14px;padding:10px 6px;text-align:center}.prs b{display:block;font-size:20px;color:var(--g)}.prs small{font-size:11px;color:var(--mut)}
+.hbars{display:flex;align-items:flex-end;gap:6px;height:90px;margin-top:10px}.hbars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}.hbars i{width:100%;border-radius:8px 8px 4px 4px;background:var(--grad);min-height:6px}.hbars small{font-size:10px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -922,6 +941,6 @@ h1,h2,h3,b{line-height:1.45}
 </div></nav>
 <div id="screen" class="screen" hidden></div>
 <div id="player" class="player" hidden></div>
-<script type="module" src="app.js?v=37"></script>
+<script type="module" src="app.js?v=38"></script>
 </body>
 </html>

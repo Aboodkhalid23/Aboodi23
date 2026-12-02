@@ -150,3 +150,6 @@ wondelai/skills  drive-motivation
 # حركة الواجهات وتصميمها (mblode، 10.9 ألف تنزيل، ملفات شرح بس بدون مفاتيح)
 mblode/agent-skills  skills/ui-animation
 mblode/agent-skills  skills/ui-design
+
+# إحساس التطبيق الأصلي على الموبايل (Emil Kowalski، 175 ألف تنزيل)
+emilkowalski/skills  skills/mobile-native  mobile-native

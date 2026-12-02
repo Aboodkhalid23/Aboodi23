@@ -112,6 +112,15 @@ const QUOTES = ['اليوم الي ما تحب تروح بيه، هو اليوم
 const quote = () => QUOTES[new Date().getDate() % QUOTES.length];
 function eatenPro() { const e = (S.eaten || {})[today()] || {}; return todayMeals().reduce((a, x) => e[x.m.k] ? a + optVal(x.o).p : a, 0); }
 function ring3(v, col, r) { const C = 2 * Math.PI * r; return `<circle cx="70" cy="70" r="${r}" style="stroke:var(--ringbg)" stroke-width="11" fill="none"/><circle cx="70" cy="70" r="${r}" stroke="${col}" stroke-width="11" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - Math.min(1, v))}"/>`; }
+function installGate() {
+  const sa = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches; if (sa || sessionStorage.getItem('igLater')) return;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), d = document.createElement('div'); d.id = 'ig';
+  d.innerHTML = `<div class="sh2"><div class="grab"></div><img class="ico" src="icons/icon-180.png" alt=""><h2>خلّيه تطبيق حقيقي على تلفونك</h2><p class="c">هسه فاتح بالمتصفح، فتبين شريط الرابط وتحسه موقع. ثبّته مرة وحدة، ويصير مثل أي تطبيق: يفتح بالشاشة كاملة، وبدون نت.</p>
+   <div class="igs">${ios ? `<div><b class="n">1</b><span>اضغط زر المشاركة <span class="k">${I.share}</span> بأسفل سفاري</span></div><div><b class="n">2</b><span>انزل واختار <span class="k">إضافة إلى الشاشة الرئيسية ⊞</span></span></div><div><b class="n">3</b><span>افتح NEXFIT من الأيقونة الجديدة بشاشتك</span></div>` : `<div><b class="n">1</b><span>اضغط القائمة ⋮ فوگ</span></div><div><b class="n">2</b><span>اختار <span class="k">تثبيت التطبيق</span></span></div>`}</div>
+   ${!ios && window._bip ? '<button class="gbtn" data-igi>ثبّت هسه</button>' : ''}<button class="obtn" data-iglater>بعدين، كمّل بالمتصفح</button></div>${ios ? '<span class="arrow">⬇</span>' : ''}`;
+  document.body.append(d);
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); window._bip = e; });
 function installCard() {
   const sa = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   if (sa || S.hideInstall) return '';
@@ -254,11 +263,18 @@ const MNAME = { chest: 'الصدر', back: 'الظهر', shoulders: 'الكتف'
 const vframe = (id, cls = 'vid') => `<div class="${cls}"><iframe src="https://www.youtube-nocookie.com/embed/${VID[id]}?autoplay=1&mute=1&loop=1&playlist=${VID[id]}&playsinline=1&rel=0&modestbranding=1" title="فيديو الحركة" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`;
 const HAS = new Set(CLIP);
 const clipEl = (id, cls = 'clip') => `<div class="${cls}"><img class="bg" src="img/clip/${id}-0.webp" alt="" aria-hidden="true"><img class="f" src="img/clip/${id}-0.webp" alt=""><img class="f b" src="img/clip/${id}-1.webp" alt=""><span class="cph"><i></i><span class="lb"><b class="p0">البداية</b><b class="p1">النهاية</b></span></span><span class="off">✓ يشتغل بدون نت</span></div>`;
+function prCard(id) {
+  const L = ((S.log || {})[id] || []), b = S.best[id]; if (!L.length && !b) return '';
+  const rm = x => Math.round(x.w * (1 + x.r / 30)), best = b || L.reduce((a, x) => rm(x) > rm(a) ? x : a, L[0]), last = L[L.length - 1] || best, H = L.slice(-7), mx = Math.max(...H.map(rm), 1);
+  return `<div class="card"><h3>🏆 أرقامك بهذا التمرين</h3><div class="prs"><div><b class="num">${best.w}<small> كغم</small></b><small>أحسن وزن × ${best.r}</small></div><div><b class="num">${rm(best)}</b><small>أقصى وزن لعدّة وحدة (تقديري)</small></div><div><b class="num">${L.length}</b><small>مرات تمرنت بيه</small></div></div>
+   ${H.length > 1 ? `<div class="hbars">${H.map(x => `<div><i style="height:${Math.max(8, rm(x) / mx * 100)}%"></i><small class="num">${x.w}×${x.r}</small></div>`).join('')}</div><p class="xs mut" style="margin-top:6px">${rm(last) >= rm(H[0]) ? '📈 تتقدم، كفو!' : 'خفّ شوية؟ عادي، نام زين وكُل بروتين.'}</p>` : '<p class="xs mut" style="margin-top:8px">تمرن بيه مرتين وتطلعلك صورة تقدّمك.</p>'}</div>`;
+}
 function exInfo(id) {
   const e = EX[id];
   return `${HAS.has(id) ? clipEl(id) : VID[id] ? vframe(id) : `<div class="anim"><canvas id="ac"></canvas><span class="ph"><i></i><span id="aph">استعد</span></span></div>`}
   <div><p class="xs mut">اسمه بالجيم: ${e.gym}</p><h1>${e.n}${e.star ? ' ⭐' : ''}</h1><div class="mchips" style="margin-top:8px">${e.m.map((m, i) => `<i style="${i ? '' : 'background:var(--grad);color:#1a1000;font-weight:800'}">${i ? '' : '🎯 '}${MNAME[m] || m}</i>`).join('')}</div></div>
   ${HAS.has(id) && VID[id] ? `<button class="ytbtn" data-ytv="${id}">▶ شوف فيديو كامل من يوتيوب <small>(يحتاج نت)</small></button>` : ''}
+  ${prCard(id)}
   <div class="card"><h3>شلون تسويه</h3><div class="steps sm">${e.st.map(s => `<p>${s}</p>`).join('')}</div></div>
   ${e.bad.length ? `<div class="card"><h3>لا تسوي هيچ</h3><div class="bad sm col">${e.bad.map(s => `<p>${s}</p>`).join('')}</div></div>` : ''}
   ${EASY[id] && EX[EASY[id][0]] ? `<button class="easy" data-ex="${EASY[id][0]}"><img src="img/ex3d/${EASY[id][0]}.jpg" alt=""><div class="grow"><span class="xs" style="color:#34c759">صعبة عليك؟ جرّب الأسهل</span><b>${EX[EASY[id][0]].n}</b><span class="xs mut">نفس العضلة • ${EASY[id][1]}</span></div>${I.chev}</button>` : ''}
@@ -305,14 +321,15 @@ function rest(sec) {
   clearInterval(restT); let left = sec, all = sec; const o = document.createElement('div'); o.className = 'rest-ov'; document.body.append(o); const C = 2 * Math.PI * 100;
   const paint = () => { o.innerHTML = `<h2>ارتاح وتنفّس</h2><div class="ring"><svg viewBox="0 0 230 230"><circle cx="115" cy="115" r="100" style="stroke:var(--s3)" stroke-width="14" fill="none"/><circle cx="115" cy="115" r="100" stroke="#ffa41b" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - left / all)}"/></svg><b class="num">${AR(left)}</b></div><p class="mut sm">اشرب شوية مي</p><div class="row"><button class="btn ghost" data-plus>+15 ثانية</button><button class="btn" data-skip>كمّل</button></div>`; };
   paint(); o.onclick = ev => { if (ev.target.closest('[data-plus]')) { left += 15; all += 15; paint(); } if (ev.target.closest('[data-skip]')) { clearInterval(restT); o.remove(); } };
-  restT = setInterval(() => { left--; if (left <= 0) { clearInterval(restT); o.remove(); beep(); toast('يلا السِت الجاي 💪'); return; } paint(); }, 1000);
+  let endAt = Date.now() + left * 1000; const _p = o.onclick; o.onclick = ev => { if (ev.target.closest('[data-plus]')) endAt += 15000; _p(ev); };
+  restT = setInterval(() => { left = Math.max(0, Math.round((endAt - Date.now()) / 1000)); if (left <= 0) { clearInterval(restT); o.remove(); beep(); toast('يلا السِت الجاي 💪'); return; } paint(); }, 1000);
 }
 function beep() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const os = ac.createOscillator(), g = ac.createGain(); os.frequency.value = 880; g.gain.setValueAtTime(.3, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .6); os.connect(g); g.connect(ac.destination); os.start(); os.stop(ac.currentTime + .6); } catch (e) {} try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} }
 function finishDay(skip) {
   clearInterval(restT); const i = SES ? SES.i : skip; let sets = 0; const mus = new Set();
   if (SES) SES.items.forEach((x, k) => {
     const d = SES.sets[k].filter(s => s.ok); if (!d.length) return; sets += d.length; EX[x.id].m.forEach(m => mus.add(m));
-    if (!EX[x.id].sec) { const top = d.reduce((a, s) => (+s.w > +a.w || (+s.w === +a.w && +s.r > +a.r)) ? s : a, d[0]); S.last[x.id] = d.map(s => ({ w: +s.w || 0, r: +s.r || 0 })); const b = S.best[x.id]; if (!b || +top.w > b.w || (+top.w === b.w && +top.r > b.r)) S.best[x.id] = { w: +top.w || 0, r: +top.r || 0 }; }
+    if (!EX[x.id].sec) { const top = d.reduce((a, s) => (+s.w > +a.w || (+s.w === +a.w && +s.r > +a.r)) ? s : a, d[0]); S.last[x.id] = d.map(s => ({ w: +s.w || 0, r: +s.r || 0 })); S.log = S.log || {}; (S.log[x.id] = S.log[x.id] || []).push({ d: today(), w: +top.w || 0, r: +top.r || 0 }); S.log[x.id] = S.log[x.id].slice(-30); const b = S.best[x.id]; if (!b || +top.w > b.w || (+top.w === b.w && +top.r > b.r)) S.best[x.id] = { w: +top.w || 0, r: +top.r || 0 }; }
   });
   S.month.done[i] = today(); S.hist.push({ d: today(), t: dayType(i), sets, mus: [...mus] }); save();
   killAnims(); $('#player').hidden = true; $('#player').innerHTML = '';
@@ -776,7 +793,7 @@ function openBan(i) {
 }
 
 /* ================= أنا ================= */
-const VERSION = '37';
+const VERSION = '38';
 function weightInfo() {
   const start = S.startW || (S.weights[0]?.w) || +S.w || 52, goal = +S.goal || 62, cur = curW();
   const ms = [start + 1, start + 3, start + 5, start + 7].filter(x => x < goal).concat([goal]).map(x => +x.toFixed(1));
@@ -918,12 +935,12 @@ function scoopBox(tot) {
 }
 const pcRe = () => { const o = $('#pcOut'); if (o) { o.innerHTML = protBody(); countUp(o); } };
 /* ================= الخط ================= */
-const FONTS = [['vazir', 'وزير', 'Vazirmatn', ''], ['cairo', 'القاهرة', 'Cairo', 'Cairo:wght@400;500;600;700;800;900'], ['tajawal', 'تجوّل', 'Tajawal', 'Tajawal:wght@400;500;700;800;900'], ['plex', 'بلكس', 'IBM Plex Sans Arabic', 'IBM+Plex+Sans+Arabic:wght@400;500;600;700'], ['kufi', 'كوفي', 'Noto Kufi Arabic', 'Noto+Kufi+Arabic:wght@400;500;600;700;800;900'], ['almarai', 'المراعي', 'Almarai', 'Almarai:wght@400;700;800'], ['readex', 'ريدكس', 'Readex Pro', 'Readex+Pro:wght@400;500;600;700']];
+const FONTS = [['system', 'خط الآيفون', "-apple-system,'SF Arabic',system-ui", ''], ['vazir', 'وزير', 'Vazirmatn', ''], ['cairo', 'القاهرة', 'Cairo', 'Cairo:wght@400;500;600;700;800;900'], ['tajawal', 'تجوّل', 'Tajawal', 'Tajawal:wght@400;500;700;800;900'], ['plex', 'بلكس', 'IBM Plex Sans Arabic', 'IBM+Plex+Sans+Arabic:wght@400;500;600;700'], ['kufi', 'كوفي', 'Noto Kufi Arabic', 'Noto+Kufi+Arabic:wght@400;500;600;700;800;900'], ['almarai', 'المراعي', 'Almarai', 'Almarai:wght@400;700;800'], ['readex', 'ريدكس', 'Readex Pro', 'Readex+Pro:wght@400;500;600;700']];
 function loadFont(k) { const f = FONTS.find(x => x[0] === k); if (f && f[3] && !document.querySelector(`link[data-f="${k}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.f = k; l.href = 'https://fonts.googleapis.com/css2?family=' + f[3] + '&display=swap'; document.head.append(l); } return f; }
-function applyFont() { const f = loadFont(S.font || 'vazir') || FONTS[0], r = document.documentElement.style; r.setProperty('--fd', `'${f[2]}',system-ui,sans-serif`); r.setProperty('--fb', `'${f[2]}',system-ui,sans-serif`); r.setProperty('--z', S.fz || 1); }
+function applyFont() { const f = loadFont(S.font || 'system') || FONTS[0], r = document.documentElement.style, fam = f[0] === 'system' ? "-apple-system,'SF Arabic','SF Pro Text',system-ui,'Vazirmatn',sans-serif" : `'${f[2]}',system-ui,sans-serif`; r.setProperty('--fd', fam); r.setProperty('--fb', fam); r.setProperty('--z', S.fz || 1); }
 applyFont();
-function fontPicker() { FONTS.forEach(f => loadFont(f[0])); const cur = S.font || 'vazir', z = S.fz || 1;
-  return `<p class="sh">الخط</p><div class="sgrp"><div class="fonts">${FONTS.map(([k, n, fam]) => `<button class="${cur === k ? 'on' : ''}" data-font="${k}" style="font-family:'${fam}',system-ui"><b>عاشت إيدك 💪</b><em>Bench Press 3×12</em><small>${n}</small></button>`).join('')}</div>
+function fontPicker() { FONTS.forEach(f => loadFont(f[0])); const cur = S.font || 'system', z = S.fz || 1;
+  return `<p class="sh">الخط</p><div class="sgrp"><div class="fonts">${FONTS.map(([k, n, fam]) => `<button class="${cur === k ? 'on' : ''}" data-font="${k}" style="font-family:${k === 'system' ? fam : `'${fam}'`},system-ui"><b>عاشت إيدك 💪</b><em>Bench Press 3×12</em><small>${n}</small></button>`).join('')}</div>
   <div class="fsz">${[[.92, 'صغير'], [1, 'عادي'], [1.1, 'كبير']].map(([v, n]) => `<button class="${z === v ? 'on' : ''}" data-fz="${v}">${n}</button>`).join('')}</div></div>`; }
 /* ================= المظهر ================= */
 function applyTheme() {
@@ -1058,6 +1075,8 @@ document.addEventListener('click', e => {
   if (d.sec) { openSection(d.sec, d.forslot); return; }
   if (d.font) { S.font = d.font; save(); applyFont(); document.querySelectorAll('[data-font]').forEach(x => x.classList.toggle('on', x === b)); haptic(); return; }
   if (d.fz) { S.fz = +d.fz; save(); applyFont(); document.querySelectorAll('[data-fz]').forEach(x => x.classList.toggle('on', x === b)); haptic(); return; }
+  if ('iglater' in d) { sessionStorage.setItem('igLater', 1); const g = $('#ig'); if (g) g.remove(); return; }
+  if ('igi' in d) { if (window._bip) { window._bip.prompt(); window._bip = null; } const g = $('#ig'); if (g) g.remove(); return; }
   if (d.tk) { const t = today(); S.tk = S.tk || {}; S.tk[t] = S.tk[t] || {}; S.tk[t][d.tk] = !S.tk[t][d.tk]; save(); b.classList.toggle('on', S.tk[t][d.tk]); const n = $$('.td.on').length; const h = b.closest('.todo').previousElementSibling.querySelector('.num'); if (h) h.textContent = n + '/' + $$('.td').length; if (S.tk[t][d.tk]) haptic(14); return; }
   if ('startc' in d) { startCourse(); haptic(20); toast('يلا! اليوم أول يوم بالكورس 💪'); reroute(); return; }
   if (d.cshift) { startCourse(Math.max(0, curDay() + +d.cshift)); reroute(); return; }
@@ -1158,7 +1177,7 @@ function countUp(root = document) { if (RM) return; root.querySelectorAll('[data
 route();
 /* نحمّل كل مقاطع الحركة مرة وحدة، حتى تشتغل بعدين بدون نت */
 setTimeout(() => { if (!navigator.onLine) return; let i = 0; const L = CLIP.flatMap(id => [`img/clip/${id}-0.webp`, `img/clip/${id}-1.webp`]); const next = () => { const u = L.slice(i, i + 6); i += 6; if (!u.length) return; Promise.all(u.map(x => fetch(x).catch(() => 0))).then(() => setTimeout(next, 150)); }; next(); }, 4000);
-(() => { const sp = document.getElementById('splash'); if (!sp) return; const go = () => { if (sp.classList.contains('out') || sp.dataset.lock) return; sp.classList.add('out'); $('#app').animate([{ opacity: 0, transform: 'translateY(30px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.22,1,.36,1)' }); setTimeout(() => sp.remove(), 750); }; sp.classList.add('run', 'sp-shake'); setTimeout(go, 5400); })();
+(() => { const sp = document.getElementById('splash'); if (!sp) return; const go = () => { if (sp.classList.contains('out') || sp.dataset.lock) return; sp.classList.add('out'); setTimeout(installGate, 900); $('#app').animate([{ opacity: 0, transform: 'translateY(30px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.22,1,.36,1)' }); setTimeout(() => sp.remove(), 750); }; sp.classList.add('run', 'sp-shake'); setTimeout(go, 5400); })();
 
 /* ================= التحديث التلقائي ================= */
 if ('serviceWorker' in navigator) {
