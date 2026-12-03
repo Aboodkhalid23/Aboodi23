@@ -1186,7 +1186,8 @@ def generate_design_system(query: str, project_name: str = None, output_format: 
                            persist: bool = False, page: str = None, output_dir: str = None,
                            variance: int = None, motion: int = None, density: int = None,
                            force: bool = False, preview: bool = False,
-                           token_format: str = None) -> dict:
+                           token_format: str = None, lang: str = None,
+                           direction: str = None) -> dict:
     """
     Main entry point for design system generation.
 
@@ -1203,6 +1204,8 @@ def generate_design_system(query: str, project_name: str = None, output_format: 
         force: If True, overwrite an existing MASTER.md; otherwise persistence
                is skipped (with a status message) when one already exists
         preview: If True, write a self-contained preview.html of this system
+        lang: Optional preview language tag (for example, "ar" or "he")
+        direction: Optional preview text direction ("ltr" or "rtl")
         token_format: Optional "dtcg" or "css". When set, "text" is the token
                document and persist writes tokens.json (and tokens.css for css)
                next to MASTER.md. Tokens are master-level only; --page does not
@@ -1220,8 +1223,6 @@ def generate_design_system(query: str, project_name: str = None, output_format: 
         query, project_name, variance=variance, motion=motion, density=density,
         lang=lang, direction=direction,
     )
-
-    tokens = build_design_tokens(design_system) if token_format else None
 
     tokens = build_design_tokens(design_system) if token_format else None
 
