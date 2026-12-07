@@ -273,7 +273,7 @@ const vframe = (id, cls = 'vid') => `<div class="${cls}"><iframe src="https://ww
 const HAS = new Set(CLIP), H3 = new Set(A3D);
 const a3dEl = (id, cls = 'a3d') => `<div class="${cls}"><img src="img/anim3d/${id}.webp" alt=""><span class="tag3">🎯 ${MNAME[EX[id].m[0]] || ''}</span></div>`;
 const thumb = id => H3.has(id) ? `img/anim3d/${id}-s.webp` : HAS.has(id) ? `img/clip/${id}-0.webp` : `img/ex3d/${id}.jpg`;
-const clipEl = (id, cls = 'clip') => `<div class="${cls}"><img class="bg" src="img/clip/${id}-0.webp" alt="" aria-hidden="true"><img class="f" src="img/clip/${id}-0.webp" alt=""><img class="f b" src="img/clip/${id}-1.webp" alt=""><span class="cph"><i></i><span class="lb"><b class="p0">البداية</b><b class="p1">النهاية</b></span></span><span class="off">✓ يشتغل بدون نت</span></div>`;
+const clipEl = (id, cls = 'clip') => `<div class="${cls} ${S.slowClip === false ? '' : 'slow'}" data-cliptap><img class="bg" src="img/clip/${id}-0.webp" alt="" aria-hidden="true"><img class="f" src="img/clip/${id}-0.webp" alt=""><img class="f b" src="img/clip/${id}-1.webp" alt=""><span class="cprog"><i></i></span><button class="cspd" data-cspd aria-label="السرعة">${S.slowClip === false ? '🐇 عادي' : '🐢 بطيء'}</button><span class="cph"><i></i><span class="lb"><b class="p0">البداية</b><b class="p1">النهاية</b></span></span><span class="off">✓ يشتغل بدون نت</span></div>`;
 function prCard(id) {
   const L = ((S.log || {})[id] || []), b = S.best[id]; if (!L.length && !b) return '';
   const rm = x => Math.round(x.w * (1 + x.r / 30)), best = b || L.reduce((a, x) => rm(x) > rm(a) ? x : a, L[0]), last = L[L.length - 1] || best, H = L.slice(-7), mx = Math.max(...H.map(rm), 1);
@@ -804,7 +804,7 @@ function openBan(i) {
 }
 
 /* ================= أنا ================= */
-const VERSION = '40';
+const VERSION = '41';
 function weightInfo() {
   const start = S.startW || (S.weights[0]?.w) || +S.w || 52, goal = +S.goal || 62, cur = curW();
   const ms = [start + 1, start + 3, start + 5, start + 7].filter(x => x < goal).concat([goal]).map(x => +x.toFixed(1));
@@ -1088,6 +1088,7 @@ document.addEventListener('click', e => {
   if (d.fz) { S.fz = +d.fz; save(); applyFont(); document.querySelectorAll('[data-fz]').forEach(x => x.classList.toggle('on', x === b)); haptic(); return; }
   if ('iglater' in d) { sessionStorage.setItem('igLater', 1); const g = $('#ig'); if (g) g.remove(); return; }
   if ('igi' in d) { if (window._bip) { window._bip.prompt(); window._bip = null; } const g = $('#ig'); if (g) g.remove(); return; }
+  if ('cspd' in d) { e.stopPropagation(); S.slowClip = S.slowClip === false; save(); document.querySelectorAll('.clip').forEach(c => { c.classList.toggle('slow', S.slowClip !== false); }); document.querySelectorAll('[data-cspd]').forEach(x => x.textContent = S.slowClip === false ? '🐇 عادي' : '🐢 بطيء'); haptic(); return; }
   if (d.mview) { const [id, v] = d.mview.split(':'); const mb = $('#mediaBox'); if (mb) mb.innerHTML = v === 'real' ? clipEl(id) : a3dEl(id); document.querySelectorAll('[data-mview]').forEach(x => x.classList.toggle('on', x === b)); haptic(); return; }
   if (d.tk) { const t = today(); S.tk = S.tk || {}; S.tk[t] = S.tk[t] || {}; S.tk[t][d.tk] = !S.tk[t][d.tk]; save(); b.classList.toggle('on', S.tk[t][d.tk]); const n = $$('.td.on').length; const h = b.closest('.todo').previousElementSibling.querySelector('.num'); if (h) h.textContent = n + '/' + $$('.td').length; if (S.tk[t][d.tk]) haptic(14); return; }
   if ('startc' in d) { startCourse(); haptic(20); toast('يلا! اليوم أول يوم بالكورس 💪'); reroute(); return; }
@@ -1175,6 +1176,7 @@ document.addEventListener('input', e => { const t = e.target; if (t.id === 'mq2'
 /* ================= إحساس التطبيق الحقيقي ================= */
 // لمسة ضوء مكان إصبعك
 const RIPS = '.dayc,.exrow,.prog,.mus,.excard,.pcard,.slot,.chc,.cd,.gbtn,.obtn,.btn,.ytbtn,.srow,.hero2,.fonts button';
+document.addEventListener('click', e => { const c = e.target.closest('[data-cliptap]'); if (c && !e.target.closest('button')) { c.classList.toggle('paused'); haptic(); } });
 document.addEventListener('pointerdown', e => { const el = e.target.closest(RIPS); if (!el || RM) return; const r = el.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, sp = document.createElement('span'); sp.className = 'rip'; sp.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`; el.append(sp); setTimeout(() => sp.remove(), 600); }, { passive: true });
 // اهتزاز خفيف بالأزرار المهمة
 document.addEventListener('click', e => { const b = e.target.closest('.gbtn,.btn,[data-ok],[data-start],[data-took],[data-back],[data-close],[data-setprog]'); if (b) haptic(b.matches('[data-ok],[data-setprog]') ? 14 : 8); }, true);

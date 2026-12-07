@@ -930,6 +930,20 @@ h1,h2,h3{text-wrap:balance}
 .mswitch{display:flex;gap:6px;background:var(--s1);border:1px solid var(--line);border-radius:999px;padding:4px}.mswitch button{flex:1;border:0;background:none;color:var(--mut);border-radius:999px;padding:9px;font-weight:800;font-size:13.5px}.mswitch button.on{background:var(--grad);color:#1a1000}
 .excard img,.exrow img,.dayc img,.nextx img{background:#fff}
 .excard img{object-fit:contain!important}
+
+/* ===== v41: مقطع الحركة أبطأ وأوضح ===== */
+.clip{--d:2.8s}.clip.slow{--d:5.2s}
+.clip img.f.b{animation:cf2 var(--d) cubic-bezier(.45,0,.55,1) infinite!important}
+@keyframes cf2{0%,32%{opacity:0}48%,82%{opacity:1}98%,100%{opacity:0}}
+.clip .cph .p0{animation:t0b var(--d) steps(1) infinite!important}.clip .cph .p1{animation:t1b var(--d) steps(1) infinite!important}
+@keyframes t0b{0%{opacity:1}40%{opacity:0}90%{opacity:1}}@keyframes t1b{0%{opacity:0}40%{opacity:1}90%{opacity:0}}
+.cprog{position:absolute;left:12px;right:12px;bottom:6px;height:3px;border-radius:2px;background:rgba(255,255,255,.2);z-index:2;overflow:hidden}.cprog i{display:block;height:100%;width:100%;background:var(--g);transform-origin:right;animation:cpr var(--d) linear infinite}
+@keyframes cpr{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+.cspd{position:absolute;top:10px;right:10px;z-index:3;border:0;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;background:rgba(0,0,0,.6);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.clip.paused img,.clip.paused .cph b,.clip.paused .cprog i{animation-play-state:paused!important}
+.clip.paused::after{content:'⏸';position:absolute;inset:0;display:grid;place-items:center;font-size:44px;color:#fff;background:rgba(0,0,0,.25);z-index:2}
+.cph{font-size:15px!important;padding:7px 14px!important}
+.pclip .cspd{top:auto;bottom:14px;right:auto;left:12px}
 </style>
 </head>
 <body>
@@ -958,6 +972,6 @@ h1,h2,h3{text-wrap:balance}
 </div></nav>
 <div id="screen" class="screen" hidden></div>
 <div id="player" class="player" hidden></div>
-<script type="module" src="app.js?v=40"></script>
+<script type="module" src="app.js?v=41"></script>
 </body>
 </html>
