@@ -577,6 +577,7 @@ Object.entries({"chestpress": "وسط الصدر", "incline": "أعلى الصد
 export function createAnimator(canvas, exId, opts = {}) {
   const ex = EXERCISES[exId];
   if (opts.theme === 'green') Object.assign(opts, { bg2: '#2b4a36', bg1: '#13261b', bg0: '#040806', floor: 0x0f1c14, fog: 0x0a140e, rimC: 0x8dffb0 });
+  const ANAT = opts.theme === 'anat'; if (ANAT) Object.assign(opts, { bg2: '#ffffff', bg1: '#f7f7f8', bg0: '#ececee', floor: 0xf4f4f5, fog: 0xf4f4f5, rimC: 0xffffff, clean: true });
   if (opts.theme === 'brand') Object.assign(opts, { bg2: '#3a3c44', bg1: '#18191d', bg0: '#060607', floor: 0x141518, fog: 0x0c0c0e, rimC: 0xff4d4d });
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: !!opts.capture });
   renderer.setPixelRatio(Math.min(1.6, window.devicePixelRatio || 1));
@@ -585,20 +586,26 @@ export function createAnimator(canvas, exId, opts = {}) {
   const scene = new THREE.Scene();
   const bg = document.createElement('canvas'); bg.width = 512; bg.height = 512; const bx = bg.getContext('2d');
   const gr = bx.createRadialGradient(256, 200, 20, 256, 260, 380); gr.addColorStop(0, opts.bg2 || '#2a46c0'); gr.addColorStop(.55, opts.bg1 || '#14268a'); gr.addColorStop(1, opts.bg0 || '#070d38'); bx.fillStyle = gr; bx.fillRect(0, 0, 512, 512);
-  scene.background = new THREE.CanvasTexture(bg); scene.background.colorSpace = THREE.SRGBColorSpace;
+  scene.background = new THREE.CanvasTexture(bg); scene.background.colorSpace = THREE.SRGBColorSpace; if (ANAT) scene.background = new THREE.Color(0xffffff);
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
-  scene.fog = new THREE.Fog(opts.fog || 0x101d6a, 6, 12);
+  scene.fog = ANAT ? null : new THREE.Fog(opts.fog || 0x101d6a, 6, 12);
   const camera = new THREE.PerspectiveCamera(32, 1, .05, 50);
-  scene.add(new THREE.HemisphereLight(0xc9dcff, 0x0a1033, .85));
+  scene.add(ANAT ? new THREE.HemisphereLight(0xffffff, 0x8a8a90, 1.25) : new THREE.HemisphereLight(0xc9dcff, 0x0a1033, .85));
   const key = new THREE.DirectionalLight(0xffffff, 2.3); key.position.set(2.5, 4.5, 3); key.castShadow = true; key.shadow.mapSize.set(768, 768);
   Object.assign(key.shadow.camera, { left: -2.2, right: 2.2, top: 2.6, bottom: -1.5, near: .5, far: 12 }); key.shadow.radius = 5; key.shadow.bias = -.0004; scene.add(key);
   const rim = new THREE.DirectionalLight(opts.rimC || 0x6fb0ff, 1.8); rim.position.set(-3, 2.5, -3); scene.add(rim);
-  const fill = new THREE.PointLight(0x8fbcff, 5, 7); fill.position.set(-1.5, 1.6, 2.2); scene.add(fill);
-  const floor = mesh(new THREE.CircleGeometry(9, 64), new THREE.MeshStandardMaterial({ color: opts.floor || 0x121c5a, roughness: .85 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+  if (ANAT) { rim.intensity = 1.1; key.intensity = 2.6; key.position.set(1.5, 4, 4); key.shadow.radius = 9; }
+  const fill = new THREE.PointLight(ANAT ? 0xffffff : 0x8fbcff, ANAT ? 2 : 5, 7); fill.position.set(-1.5, 1.6, 2.2); scene.add(fill);
+  const floor = mesh(new THREE.CircleGeometry(9, 64), new THREE.MeshStandardMaterial({ color: opts.floor || 0x121c5a, roughness: .85 })); floor.rotation.x = -Math.PI / 2; scene.add(floor); if (ANAT) floor.material = new THREE.ShadowMaterial({ opacity: .16 });
   const M = materials();
-  if (exId !== 'hang') { const mat = box(new THREE.MeshStandardMaterial({ color: 0x0e0f12, roughness: .88 }), 1.45, .012, 2.5, 0, .006, 0); mat.castShadow = false; scene.add(mat); }
-  const E = ex.equip(M); scene.add(E.g);
+  if (ANAT) { // شكل المجسّم التشريحي: رمادي مطفي، والعضلة الشغالة أحمر، وحدود سودة مثل الرسم
+    Object.assign(M, { skin: new THREE.MeshStandardMaterial({ color: 0x8d9198, roughness: .62, metalness: .05 }), glow: new THREE.MeshStandardMaterial({ color: 0xd63a2a, roughness: .6, emissive: 0x7a0f05, emissiveIntensity: .25 }), glow2: new THREE.MeshStandardMaterial({ color: 0xe9a093, roughness: .7 }),
+      pad: new THREE.MeshStandardMaterial({ color: 0x2a2b30, roughness: .7 }), frame: new THREE.MeshStandardMaterial({ color: 0xd9dadd, roughness: .5, metalness: .2 }), black: new THREE.MeshStandardMaterial({ color: 0x232428, roughness: .5 }), metal: new THREE.MeshStandardMaterial({ color: 0xbfc2c8, roughness: .35, metalness: .6 }), cable: new THREE.LineBasicMaterial({ color: 0x555a63 }) });
+  }
+  if (exId !== 'hang' && !ANAT) { const mat = box(new THREE.MeshStandardMaterial({ color: 0x0e0f12, roughness: .88 }), 1.45, .012, 2.5, 0, .006, 0); mat.castShadow = false; scene.add(mat); }
+  const E = ex.equip(M); scene.add(E.g); if (ANAT) E.g.traverse(m => { if (m.isMesh && m.material && m.material.color && m.material.color.getHex() === 0x0f1013) { m.material = m.material.clone(); m.material.visible = false; } });
   const B = buildBody(M);
+  if (ANAT) { renderer.toneMapping = THREE.NoToneMapping; Object.values(B.mus).flat().forEach(m => { m.scale.multiplyScalar(1.28); m.userData.mu = 1; }); [B.armL.up, B.armL.lo, B.armR.up, B.armR.lo, B.legL.up, B.legL.lo, B.legR.up, B.legR.lo].forEach(g => g.children.forEach(m => { if (!m.userData.mu) { m.scale.x *= 1.18; m.scale.z *= 1.18; } })); B.upper.children.forEach(m => { if (!m.userData.mu && m.geometry && m.geometry.type === 'LatheGeometry' && m.position.y === 0) { m.scale.x *= 1.12; } }); }
   scene.add(B.lower, B.armL.up, B.armL.lo, B.armR.up, B.armR.lo, B.legL.up, B.legL.lo, B.legR.up, B.legR.lo, B.footL, B.footR);
   for (const m of ex.sec) (B.mus[m] || []).forEach(x => x.material = M.glow2);
   for (const m of ex.prim) (B.mus[m] || []).forEach(x => x.material = M.glow);
@@ -607,6 +614,7 @@ export function createAnimator(canvas, exId, opts = {}) {
   // دائرة الهدف
   const ringTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.strokeStyle = '#fff'; x.lineWidth = 7; x.beginPath(); x.arc(64, 64, 52, 0, 7); x.stroke(); x.lineWidth = 5; x.beginPath(); x.arc(64, 64, 30, 0, 7); x.stroke(); x.fillStyle = '#fff'; x.beginPath(); x.arc(64, 64, 9, 0, 7); x.fill(); return new THREE.CanvasTexture(c); })();
   const ring = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringTex, color: 0xff6070, transparent: true, depthTest: false })); ring.renderOrder = 20; scene.add(ring);
+  if (ANAT) { ring.visible = false; const OL = new THREE.MeshBasicMaterial({ color: 0x1c1d21, side: THREE.BackSide }); const add = o => { o.traverse(m => { if (m.isMesh && !m.userData.ol && m !== floor && m.material.visible !== false) { const c = new THREE.Mesh(m.geometry, OL); c.userData.ol = 1; c.scale.setScalar(m.userData.mu ? 1.07 : 1.06); c.castShadow = false; m.add(c); m.userData.ol = 1; } }); }; [B.lower, B.armL.up, B.armL.lo, B.armR.up, B.armR.lo, B.legL.up, B.legL.lo, B.legR.up, B.legR.lo, B.footL, B.footR, E.g, ...held].forEach(add); }
   const L = { ua: .29, fa: .305, th: .43, sh: .42 };
   // حل الوضعية
   const E1 = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -678,8 +686,8 @@ export function createAnimator(canvas, exId, opts = {}) {
     const micro = ph === 2 ? (ex.hold ? Math.abs(Math.sin(time * 2.4)) * .04 : Math.abs(Math.sin(time * 5)) * .015) : ph === 3 ? Math.abs(Math.sin(time * 3)) * .01 : 0;
     solve(Math.min(1, Math.max(0, ph === 3 ? t + micro : t - micro)));
     B.upper.scale.set(1 + Math.sin(time * 2.2) * .006, 1, 1 + Math.sin(time * 2.2) * .01);
-    const c = ex.cam, yaw = (c.yaw[0] + (c.yaw[1] - c.yaw[0]) * (.5 - .5 * Math.cos(time * .22))) * D;
-    camera.position.set(c.target.x + Math.sin(yaw) * c.r, c.h, c.target.z + Math.cos(yaw) * c.r); camera.lookAt(c.target);
+    const c = ex.cam, yaw = (c.yaw[0] + (c.yaw[1] - c.yaw[0]) * (ANAT ? .5 : (.5 - .5 * Math.cos(time * .22)))) * D;
+    const rr = ANAT ? c.r * 1.12 : c.r; camera.position.set(c.target.x + Math.sin(yaw) * rr, c.h, c.target.z + Math.cos(yaw) * rr); camera.lookAt(c.target);
     const act = ex.df ? t : (ex.hold ? 1 : t);
     M.glow.emissiveIntensity = .45 + .95 * act * (.75 + .25 * Math.sin(time * 6));
     // الدائرة على أقرب جزء من العضلة للكاميرا
