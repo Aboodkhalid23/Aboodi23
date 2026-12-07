@@ -29,7 +29,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--fg);overflow-x:hidden;max-width:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 img,svg,video,canvas{max-width:100%}
-.card,.col,.row{max-width:100%}p,b,span,h1,h2,h3{overflow-wrap:break-word}
+.card,.col,.row{max-width:100%}
 body{font-family:var(--fb);font-size:16.5px;font-weight:500;line-height:1.7;padding-top:env(safe-area-inset-top,0px)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:70}
 button,input,textarea,select{font-family:var(--fb);font-size:16px;color:inherit}
@@ -913,6 +913,14 @@ button,a,[role=button],label{touch-action:manipulation;-webkit-user-select:none;
 /* أرقامك بالتمرين */
 .prs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.prs div{background:var(--s2);border-radius:14px;padding:10px 6px;text-align:center}.prs b{display:block;font-size:20px;color:var(--g)}.prs small{font-size:11px;color:var(--mut)}
 .hbars{display:flex;align-items:flex-end;gap:6px;height:90px;margin-top:10px}.hbars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}.hbars i{width:100%;border-radius:8px 8px 4px 4px;background:var(--grad);min-height:6px}.hbars small{font-size:10px;color:var(--mut)}
+
+/* ===== v39: الكلمات العربية ما تنقسم بنص السطر ===== */
+body,p,b,span,small,h1,h2,h3,button,a,div{overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;text-wrap:pretty}
+.fi,.code,.spc small,.pcard small{overflow-wrap:anywhere!important}
+h1,h2,h3{text-wrap:balance}
+.lsrch{width:100%;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:12px 14px;color:var(--fg)}
+.eqf{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}.eqf::-webkit-scrollbar{display:none}.eqf button{flex:none;background:var(--s1);border:1px solid var(--line);color:var(--fg);border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:700}.eqf button.on{background:var(--grad);color:#1a1000;border:0}
+.excard .eq{font-size:11px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -941,6 +949,6 @@ button,a,[role=button],label{touch-action:manipulation;-webkit-user-select:none;
 </div></nav>
 <div id="screen" class="screen" hidden></div>
 <div id="player" class="player" hidden></div>
-<script type="module" src="app.js?v=38"></script>
+<script type="module" src="app.js?v=39"></script>
 </body>
 </html>

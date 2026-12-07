@@ -223,10 +223,19 @@ function openProg(pid) {
   <button class="gbtn" style="width:100%" data-setprog="${P.id}">ابدأ هذا الكورس</button>`, true);
 }
 function setProg(pid) { const last = S.evals.length ? S.evals[S.evals.length - 1] : null, fin = curDay() >= MDAYS; S.month = buildProg(pid, (S.month.n || 1) + (fin || Object.keys(S.month.done).length ? 1 : 0), fin ? last : null); startCourse(); save(); closeScreen(); location.hash = '#course'; toast('بدا ' + progOf(pid).n + ' 💪'); }
-function openMuscle(g) {
-  const [, n] = MUS.find(m => m[0] === g), L = exList(g).sort((a, b) => (MGROUP(b) === g ? 2 : 0) + (EX[b].star ? 1 : 0) - (MGROUP(a) === g ? 2 : 0) - (EX[a].star ? 1 : 0));
-  show(`<div class="row"><button class="ib" data-close aria-label="رجوع">${I.back}</button><div class="grow"><h1>تمارين ${n}</h1><p class="xs mut">${L.length} تمرين • اضغط على التمرين تشوف الحركة والشرح</p></div></div>
-  <div class="exgrid">${L.map(id => { const e = EX[id]; return `<button class="excard" data-ex="${id}"><img src="img/ex3d/${id}.jpg" alt="" loading="lazy"><div><h3>${e.n}${e.star ? ' ⭐' : ''}</h3><p class="xs num">${e.sec ? '3 × 20-40 ثانية' : e.c ? '3 × 8-12' : '3 × 10-15'}</p></div></button>`; }).join('')}</div>`);
+const EQN = { all: 'الكل', db: '🏋️ دمبل', bb: '🏋️‍♂️ بار', cable: '🪢 كيبل', machine: '⚙️ جهاز', body: '🤸 وزن الجسم' };
+const eqOf = id => { const t = (EX[id].n + ' ' + EX[id].gym); return /دمبل|dumbbell/i.test(t) ? 'db' : /بالبار|بار |البار|بنچ بريس بالبار|barbell|ديدلِفت|سكوات بالبار|سكل/i.test(t) ? 'bb' : /كيبل|الحبل|cable|روپ|فيس پول/i.test(t) ? 'cable' : /جهاز|machine|ماكنة|ماشين|پريچر|لِگ/i.test(t) ? 'machine' : 'body'; };
+let MEQ = 'all', MQ = '';
+function openMuscle(g, keep) {
+  if (!keep) { MEQ = 'all'; MQ = ''; }
+  const [, n] = MUS.find(m => m[0] === g), all = exList(g).sort((a, b) => (MGROUP(b) === g ? 2 : 0) + (EX[b].star ? 1 : 0) - (MGROUP(a) === g ? 2 : 0) - (EX[a].star ? 1 : 0));
+  const L = all.filter(id => (MEQ === 'all' || eqOf(id) === MEQ) && (!MQ || (EX[id].n + EX[id].gym).includes(MQ)));
+  const have = new Set(all.map(eqOf));
+  const html = `<div class="row"><button class="ib" data-close aria-label="رجوع">${I.back}</button><div class="grow"><h1>تمارين ${n}</h1><p class="xs mut">${all.length} تمرين • اختار الجهاز الي فارغ بالجيم</p></div></div>
+  <input class="lsrch" id="mq2" type="search" placeholder="🔎 دوّر على تمرين..." value="${esc(MQ)}" data-g="${g}">
+  <div class="eqf">${Object.entries(EQN).filter(([k]) => k === 'all' || have.has(k)).map(([k, t]) => `<button class="${MEQ === k ? 'on' : ''}" data-meq="${g}:${k}">${t}</button>`).join('')}</div>
+  <div class="exgrid">${L.map(id => { const e = EX[id]; return `<button class="excard" data-ex="${id}"><img src="img/${HAS.has(id) ? 'clip/' + id + '-0.webp' : 'ex3d/' + id + '.jpg'}" alt="" loading="lazy"><div><h3>${e.n}${e.star ? ' ⭐' : ''}</h3><span class="eq">${EQN[eqOf(id)]}</span><p class="xs num">${e.sec ? '3 × 20-40 ثانية' : e.c ? '3 × 8-12' : '3 × 10-15'}</p></div></button>`; }).join('') || '<p class="sm mut">ماكو تمرين بهذا الاختيار.</p>'}</div>`;
+  const s = $('#screen'); if (keep && !s.hidden) { const y = s.scrollTop; s.querySelector('.in:not(.ghost)').innerHTML = html; s.scrollTop = y; const q = $('#mq2'); if (keep === 'q' && q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } } else show(html);
 }
 /* ================= شاشة اليوم ================= */
 let SES = null;
@@ -793,7 +802,7 @@ function openBan(i) {
 }
 
 /* ================= أنا ================= */
-const VERSION = '38';
+const VERSION = '39';
 function weightInfo() {
   const start = S.startW || (S.weights[0]?.w) || +S.w || 52, goal = +S.goal || 62, cur = curW();
   const ms = [start + 1, start + 3, start + 5, start + 7].filter(x => x < goal).concat([goal]).map(x => +x.toFixed(1));
@@ -1088,6 +1097,7 @@ document.addEventListener('click', e => {
   if ('protcalc' in d) { openProtCalc(); return; }
   if (d.sp) { const [c, k] = d.sp.split(':'); openSp(c, k); return; }
   if (d.ytv) { b.outerHTML = vframe(d.ytv); return; }
+  if (d.meq) { const [g, k] = d.meq.split(':'); MEQ = k; haptic(); openMuscle(g, 1); return; }
   if (d.mus) { openMuscle(d.mus); return; }
   if (d.pday) { openPlanDay(d.pday); return; }
   if ('pick' in d) { openPick(); return; }
@@ -1158,7 +1168,7 @@ function renderPlayerSets() { // تحديث السطور بدون ما نعيد 
 }
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'mq') { e.preventDefault(); nameSearch(); } if (e.key === 'Enter' && e.target.id === 'bcIn') { e.preventDefault(); lookupBC(e.target.value); } });
 document.addEventListener('change', async e => { if (e.target.id === 'ingImg' && e.target.files[0]) { ocrIngredients(e.target.files[0], e.target.dataset.code || ''); e.target.value = ''; return; } if (e.target.id === 'bcImg' && e.target.files[0]) { decodeImage(e.target.files[0]); e.target.value = ''; return; } if (e.target.id === 'impIn' && e.target.files[0]) { try { const o = JSON.parse(await e.target.files[0].text()); if (!o || !o.month) throw 0; S = Object.assign(def(), o); save(); applyTheme(); closeScreen(); toast('رجعت معلوماتك ✓'); } catch (er) { toast('الملف مو صحيح'); } return; } if (e.target.id === 'photoIn' && e.target.files[0]) { await savePhoto(e.target.files[0]); toast('انحفظت الصورة'); loadPhotos(); } });
-document.addEventListener('input', e => { const t = e.target; if (t.id === 'pcW') { const v = +t.value; if (v >= 30 && v <= 200) { PC.w = v; const o = $('#pcOut'); const pos = t.selectionStart; pcRe(); const n = $('#pcW'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) {} } } return; } if (t.id === 'fdq') { fdQ = t.value; const pos = t.selectionStart; openDB(); const n = $('#fdq'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) {} } return; } if (!SES) return; if (t.dataset.w != null) SES.sets[SES.k][+t.dataset.w].w = t.value; if (t.dataset.r != null) SES.sets[SES.k][+t.dataset.r].r = t.value; });
+document.addEventListener('input', e => { const t = e.target; if (t.id === 'mq2') { MQ = t.value.trim(); openMuscle(t.dataset.g, 'q'); return; } if (t.id === 'pcW') { const v = +t.value; if (v >= 30 && v <= 200) { PC.w = v; const o = $('#pcOut'); const pos = t.selectionStart; pcRe(); const n = $('#pcW'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) {} } } return; } if (t.id === 'fdq') { fdQ = t.value; const pos = t.selectionStart; openDB(); const n = $('#fdq'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) {} } return; } if (!SES) return; if (t.dataset.w != null) SES.sets[SES.k][+t.dataset.w].w = t.value; if (t.dataset.r != null) SES.sets[SES.k][+t.dataset.r].r = t.value; });
 /* ================= إحساس التطبيق الحقيقي ================= */
 // لمسة ضوء مكان إصبعك
 const RIPS = '.dayc,.exrow,.prog,.mus,.excard,.pcard,.slot,.chc,.cd,.gbtn,.obtn,.btn,.ytbtn,.srow,.hero2,.fonts button';
