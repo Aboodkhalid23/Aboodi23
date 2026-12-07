@@ -161,6 +161,11 @@ select { font: 600 16px var(--ar); color: var(--fg); background: #0f0f12; border
   repeating-linear-gradient(90deg, #2a2a31 0 14px, #1a1a1f 14px 28px); }
 .ok-t { color: var(--ok); } .warn-t { color: var(--warn); } .bad-t { color: var(--bad); }
 .tick { color: var(--ok); font-weight: 900; }
+.mode { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: start; }
+.mode .slot { grid-row: span 3; min-width: 52px; height: 52px; padding: 0 6px; border-radius: 12px; background: var(--acc); color: var(--acc-ink);
+  display: grid; place-items: center; font: 900 20px var(--cam); }
+.mode .slot.card { background: var(--ok); }
+.mode small { color: var(--dim); font-size: 15px; }
 </style>
 
 <div class="wrap" dir="rtl" lang="ar">
@@ -325,6 +330,20 @@ select { font: 600 16px var(--ar); color: var(--fg); background: #0f0f12; border
 
   <!-- ===== يومي ===== -->
   <section id="daily" hidden>
+    <p class="big">الأوضاع: دوسة وحدة وكلشي يتغيّر</p>
+    <p class="why">كاميرتك تحفظ <b>7 أوضاع</b>: 3 بالكاميرا (1، 2، 3) و4 بالكارت (M1 لحد M4). كل وضع يحفظ إعدادات الكاميرا والفلتر. تختار الوضع، وكل الإعدادات تتغيّر وحدها.</p>
+    <ul class="list" id="modeList"></ul>
+    <p class="big">شلون تحفظ كل وضع (مرة وحدة)</p>
+    <ol class="list">
+      <li><b>1. ظبّط الكاميرا</b><span>كل الإعداد (الخطوات 1-22)، وبعدين Picture Profile على PPLUT الوضع (مثلاً PPLUT4 للغموض).</span></li>
+      <li><b>2. احفظ</b><span>MENU > Shooting > Shooting Mode > Camera Set. Memory > اختار الرقم (1، 2، 3، أو M1-M4) > دوس النص.</span></li>
+      <li><b>3. عيد للوضع الثاني</b><span>غيّر Picture Profile بس، واحفظ برقم ثاني.</span></li>
+    </ol>
+    <p class="big">شلون تختار الوضع وقت التصوير</p>
+    <div class="path"><div>MENU > Shooting > Shooting Mode > Shoot Mode > Cam.Set<span></span></div><div>اختار الرقم<span>1، 2، 3، M1...</span></div></div>
+    <p class="note ok" style="margin-top:10px">أسرع: حط Shoot Mode بقائمة Fn (MENU > Setup > Operation Customize > Fn Menu Set.)، وبعدها: Fn > Shoot Mode > Cam.Set > الرقم.</p>
+    <p class="note" style="margin-top:8px">الضوء ما يتغيّر من الكاميرا: الأضواء أجهزة لحالها. إذا أضويتك إلها تطبيق بالموبايل، احفظ بيه "مشهد" لكل وضع (القوة واللون من وصفة القصة بتبويب «الاستوديو»).</p>
+
     <p class="big">طلّع أقصى جودة من كاميرتك</p>
     <p class="why">إعدادات بكاميرتك تفرق بالوضوح والشكل. <span class="tick">✓</span> = سوّيناها بالإعداد.</p>
     <ul class="list" id="maxList"></ul>
@@ -334,7 +353,7 @@ select { font: 600 16px var(--ar); color: var(--fg); background: #0f0f12; border
     <p class="big">كل يوم، 3 خطوات بس</p>
     <ol class="list">
       <li><b>1. شغّل الكاميرا</b><span>ضوء الوجه (السوفت بوكس) شغّال، وضوء الغرفة مطفي.</span></li>
-      <li><b>2. اختار MR 1</b><span>دوس زر الوضع لحد ما يبين MR، واختار 1. هسه كل الإعدادات رجعت مثل ما ضبطناها.</span></li>
+      <li><b>2. اختار الوضع</b><span>Fn > Shoot Mode > Cam.Set > رقم الوضع (فوگ بـ«الأوضاع»). هسه كل الإعدادات رجعت مثل ما حفظناها.</span></li>
       <li><b>3. دوس تسجيل</b><span>تريد ستايل ثاني؟ زر Fn ← Picture Profile ← اختار PPLUT1 لحد 4.</span></li>
     </ol>
     <p class="big">ترتيب الإضاءة (من فوگ)</p>
@@ -449,11 +468,11 @@ const STEPS = [
   { t: "شغلات صغيرة", why: "المثبت طافي لأن الكاميرا على حامل، وتعويض الزوايا طافي لأنه يكبّر الحبوب.",
     path: [["MENU","القائمة"],["Shooting","التصوير"],["Image Stabilization","المثبت"],["SteadyShot","المثبت"],["Off","طافي"]],
     note: ["ok", "وهم: Lens Compensation > Shading Comp. = Off. وZebra Display = On، والمستوى 70."] },
-  { t: "احفظ بالذاكرة رقم 1", why: "من هسه كل يوم: تشغّل، تختار MR 1، تدوس تسجيل.",
+  { t: "احفظ بالذاكرة رقم 1", why: "هذا وضع «نتفلكس وثائقي». من هسه كل يوم: تشغّل، تختار Cam.Set 1، تدوس تسجيل. وتگدر تحفظ 7 أوضاع (تبويب «الكاميرا» ← الأوضاع).",
     path: [["MENU","القائمة"],["Shooting","التصوير"],["Shooting Mode","وضع التصوير"],["Camera Set. Memory","حفظ الإعدادات"],["1",""]] },
   { t: "احفظ نسخة على الكارت", why: "بعدها دخّل الكارت بالماك وافتح «كاميرتي»: يحفظ إعداداتك بالماك للأبد. إذا خربت يوم، يرجّعها وتسوي Load بدوسة.",
     path: [["MENU","القائمة"],["Setup","الإعدادات العامة"],["Reset/Save Settings","حفظ وإرجاع"],["Save/Load Settings","حفظ على الكارت"],["Save New","حفظ جديد"]],
-    note: ["warn", "وقت الإرجاع: نفس المكان ← Load. (طلّع الكاميرا من MR قبل.)"] },
+    note: ["warn", "وقت الإرجاع: نفس المكان ← Load. (طلّع الكاميرا من وضع Cam.Set قبل.)"] },
 ];
 const TAB_COLORS = { Shooting: "#c62d42", "Exposure/Color": "#e64fc0", Focus: "#6b3fd4", Setup: "#8a6b3e", Network: "#2f9e5e" };
 const TAB_ORDER = ["Shooting", "Exposure/Color", "Focus", "Playback", "Network", "Setup"];
@@ -816,6 +835,7 @@ const CONTEXT = `أنت خبير تصوير فيديو ومدرّب صبور، �
 ${STUDIO}
 إعداداته الحالية: NTSC، XAVC HS 4K، 24p، 30M 4:2:0 10bit، غالق 1/50، ISO ثابت، توازن أبيض Custom، AF-C ويا التعرف على الإنسان، Soft Skin Effect Off، Log Shooting Off،
 الفلاتر بـ User1-7 (1 وثائقي، 2 فيلم، 3 دراما، 4 غموض، 5 تاريخ ذهبي، 6 تقني بارد، 7 أبيض وأسود) و PPLUT1-4، كل فلتر AE Level Offset +5/3EV، Auto Power OFF Temp. High.
+الأوضاع المحفوظة: Cam.Set 1 نتفلكس وثائقي (PPLUT1)، 2 غموض (PPLUT4)، 3 سينما (PPLUT2)، M1 دراما (PPLUT3). الاختيار: MENU > Shooting > Shooting Mode > Shoot Mode > Cam.Set (ما عنده عجلة MR). الكاميرا ما تتحكم بالأضواء.
 عنده تطبيق ماك «كاميرتي» يحط الفلاتر بالكارت، وبهذا التطبيق يگدر يصنع فلاتر جديدة بتبويب «الفلاتر».
 إضاءته: ضوء الوجه 5600K (أو 5200) بسوفت بوكس على جنبه 45°، والضوء الملوّن على الخلفية بس، 20-35% وأغمگ من وجهه، والقوة الأكيدة بالزيبرا 70. لا تنصحه ينزّل ضوء الوجه لـ3200K ويا توازن أبيض 5600 (الوجه يطلع برتقالي).
 إذا دز صورة من فيديو: حلل الإضاءة (وين الضوء، قوته، لونه)، والعدسة والبعد، والألوان، وگله شلون يسوي نفسها باستوديوه وبأدواته، خطوة خطوة.`;
@@ -1035,6 +1055,21 @@ $("#pF").oninput = () => { plan.f = +$("#pF").value; calcPlan(); };
 [["pBg", "bg"], ["pK", "k"], ["pRoom", "room"]].forEach(([id, key]) => { $("#" + id).value = plan[key]; $("#" + id).oninput = () => { plan[key] = +$("#" + id).value; calcPlan(); }; });
 $("#d3Btn").onclick = () => { const on = $("#stage").classList.toggle("d3"); $("#d3Btn").textContent = on ? "رجّعها مسطحة" : "شوفها مجسّمة"; };
 renderFrames(); calcPlan();
+
+/* ================= الأوضاع ================= */
+// PPLUT1-4 = الفلاتر 1-4. الذاكرة تحفظ أي PPLUT مختار، فكل وضع = فلتر + ترتيب ضوء
+const MODES = [
+  { slot: "1", name: "نتفلكس وثائقي", pp: 1, mood: "doc", note: "الأساسي لكل الحلقات" },
+  { slot: "2", name: "غموض وجريمة", pp: 4, mood: "crime", note: "ضوء الوجه أكثر للجنب (60-70°)" },
+  { slot: "3", name: "سينما", pp: 2, mood: "rich", note: "قصص كبيرة ومقدمات" },
+  { slot: "M1", name: "دراما وصراع", pp: 3, mood: "drama", card: true, note: "يحتاج الكارت بالكاميرا" },
+];
+$("#modeList").innerHTML = MODES.map((m) => {
+  const md = MOODS.find((x) => x.id === m.mood), lut = PRESETS[m.pp - 1];
+  return `<li class="mode"><span class="slot ${m.card ? "card" : ""}">${m.slot}</span><b>${esc(m.name)}</b>
+    <small>Picture Profile = PPLUT${m.pp} (الفلتر ${m.pp}: ${esc(lut ? lut.name : "")}) · ${esc(m.note)}</small>
+    <small>الضوء: وجهك ${md.key}% على ${md.k}K، الخلفية <span class="kdot" style="background:${md.bg}"></span>${esc(md.bgName)} ${md.bgPct}%</small></li>`;
+}).join("") + `<li><b>M2، M3، M4 فاضية</b><span>للفلاتر 5 و6 و7 أو فلاترك الجديدة: بدّل Basic Look بأي PPLUT واحفظ. (PPLUT بس أربعة، فكل مرة 4 فلاتر جاهزة.)</span></li>`;
 
 /* ================= أقصى جودة + المعدات ================= */
 const MAX = [
