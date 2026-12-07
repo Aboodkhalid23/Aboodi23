@@ -114,7 +114,7 @@ elif [ -z "$on_card" ] && [ -d "$SAVED" ]; then
   load_settings
   done_txt="$done_txt
 ✅ رجّعت إعداداتك المحفوظة للكارت."
-  next="بالكاميرا (طلّعها من MR قبل):
+  next="بالكاميرا (طلّعها من وضع Cam.Set قبل):
 MENU > Setup > Reset/Save Settings > Save/Load Settings > Load
 وكل الإعدادات ترجع بدوسة وحدة."
 else
