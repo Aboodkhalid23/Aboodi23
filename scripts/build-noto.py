@@ -50,6 +50,14 @@ im = Image.open(ICON).convert("RGB")
 for n in (180, 192, 512):
     im.resize((n, n), Image.LANCZOS).save(os.path.join(OUT, f"icon-{n}.png"), optimize=True)
 
+# مكتبات خارجية محفوظة عدنا (تشتغل بدون نت بعد أول مرة): قارئ PDF من موزيلا
+import shutil
+_V = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "studio", "vendor", "pdfjs")
+if os.path.isdir(_V):
+    os.makedirs(os.path.join(OUT, "vendor", "pdfjs"), exist_ok=True)
+    for _f in os.listdir(_V):
+        shutil.copy(os.path.join(_V, _f), os.path.join(OUT, "vendor", "pdfjs", _f))
+
 sw = """const V="noto-%s";
 const SHELL=["./","./index.html","./manifest.webmanifest","./icon-180.png","./icon-192.png","./icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)));self.skipWaiting();});
