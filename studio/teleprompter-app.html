@@ -1311,7 +1311,7 @@ Object.assign(I,{L_book:'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 
   L_out:'<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>'});
 const noEmo=x=>String(x).replace(/^[^\p{L}]+/u,"");
 /* ---------- الريموت ---------- */
-const RM={learn:null,lastA:0,lastK:0,au:null,fxT:0};
+const RM={ptrT:0,learn:null,lastA:0,lastK:0,au:null,fxT:0};
 const RM_FL={ArrowLeft:"ArrowRight",ArrowRight:"ArrowLeft",ArrowUp:"ArrowDown",ArrowDown:"ArrowUp"};
 const rmCode=e=>{const c=rmCode0(e);return S.rmFlip!==false&&RM_FL[c]?RM_FL[c]:c;};
 const RM_KC={13:"Enter",32:"Space",33:"PageUp",34:"PageDown",37:"ArrowLeft",38:"ArrowUp",39:"ArrowRight",40:"ArrowDown",66:"KeyB",116:"F5",190:"Period",188:"Comma",27:"Escape",174:"AudioVolumeDown",175:"AudioVolumeUp",176:"MediaTrackNext",177:"MediaTrackPrevious",179:"MediaPlayPause",183:"AudioVolumeUp",182:"AudioVolumeDown"};
@@ -1336,8 +1336,12 @@ function rmBack(){if(cur!=="read")return;if(!CARD()){glide(R.pos-R.lineH*2);retu
   if(R.idx>0){go(R.idx-1,true);R.t=S.calm?-1.1:0;showSent();rmFx("⏮");}else{again();rmFx("🔁");}
   if(!R.playing&&!R.counting)play();}
 const RM_ACTS=["next","back","up","down","play","pause"];
-function rmMig(){const K=S.rmKeys;if(K&&K.stop&&K.play===undefined){K.play=K.stop;K.pause=K.stop;delete K.stop;save();}}
-function rmFind(x,y){const K=S.rmKeys||{};const hit=RM_ACTS.filter(a=>K[a]&&(K[a]===x||K[a]===y));if(!hit.length)return "";if(hit.includes("play")&&hit.includes("pause"))return "toggle";return hit[0];}
+function rmMig(){const K=S.rmKeys;if(!K)return;if(K.stop&&K.play===undefined){K.play=K.stop;K.pause=K.stop;delete K.stop;save();}
+  const vals=Object.values(K);if(!K.v2&&vals.some(v=>/^SW:/.test(v||""))){const OP={left:"right",right:"left",up:"down",down:"up"};
+    Object.keys(K).forEach(a=>{if(/^MV:/.test(K[a]||""))K[a]=null;});
+    const pair=(a,b)=>{if(/^SW:/.test(K[a]||"")&&!K[b]){const o="SW:"+OP[K[a].slice(3)];if(!Object.values(K).includes(o))K[b]=o;}};pair("next","back");pair("back","next");pair("down","up");pair("up","down");
+    K.v2=1;save();}}
+function rmFind(x,y){rmMig();const K=S.rmKeys||{};const hit=RM_ACTS.filter(a=>K[a]&&(K[a]===x||K[a]===y));if(!hit.length)return "";if(hit.includes("play")&&hit.includes("pause"))return "toggle";return hit[0];}
 function rmAct(code,e){rmMig();const raw=e?rmCode0(e):code;const f=rmFind(raw,code);if(f)return f;
   if(RM_NEXT.test(code))return "next";if(RM_BACK.test(code))return "back";if(RM_STOP.test(code))return "stop";return "";}
 function rmStop(){if(cur!=="read")return;HAP();if(R.playing||R.counting){pause();rmFx("⏸");}else{if(CARD())rmNext();else{play();rmFx("▶");}}}
@@ -1386,6 +1390,9 @@ window.addEventListener("pointerup",e=>gsEnd(e.clientX,e.clientY),true);
 window.addEventListener("pointermove",e=>{if(GS.on){GS.lx=e.clientX;GS.ly=e.clientY;}},{capture:true,passive:true});
 window.addEventListener("pointercancel",()=>{if(GS.on)gsEnd(GS.lx,GS.ly);},true);
 /* بإصبعين: كبّر وصغّر الخط وانت تقرا */
+["pointerdown","pointerup","touchstart","touchend","click"].forEach(ev=>window.addEventListener(ev,()=>{RM.ptrT=performance.now();},{capture:true,passive:true}));
+/* بعد السحبة، الريموت يرسل ضغطات زايدة: نبلعها حتى ما تدوس زر بالغلط */
+window.addEventListener("click",e=>{if(performance.now()-GS.done<600&&!(e.target.closest&&e.target.closest("#sheet"))){e.preventDefault();e.stopPropagation();}},true);
 const PZ={d:0,s:1,t:0};const pzD=e=>{const[a,b]=e.touches;return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);};
 window.addEventListener("touchstart",e=>{if(e.touches.length>1){GS.on=false;if(cur==="read"&&!shOpen&&!RM.learn){PZ.d=pzD(e);PZ.s=S.scale||1;}}},{capture:true,passive:true});
 window.addEventListener("touchmove",e=>{if(e.touches.length!==2||!PZ.d||cur!=="read")return;const v=Math.max(.6,Math.min(2.4,PZ.s*pzD(e)/PZ.d));if(Math.abs(v-S.scale)<.04)return;S.scale=+v.toFixed(2);clearTimeout(PZ.t);PZ.t=setTimeout(()=>{save();applyLook();toast(t("zoomT",Math.round(S.scale*100)));},70);},{capture:true,passive:true});
@@ -1394,7 +1401,7 @@ window.addEventListener("touchend",e=>{const c=e.changedTouches&&e.changedTouche
 /* حركة السهم بدون ضغط (آيباد ويا ريموت بوضع الماوس): تنفهم بس إذا علّمتها للتطبيق */
 const MV={x:null,y:null,dx:0,dy:0,tm:0},COARSE=matchMedia("(pointer:coarse)").matches;
 window.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"||e.buttons)return;if(MV.x!==null){MV.dx+=e.clientX-MV.x;MV.dy+=e.clientY-MV.y;}MV.x=e.clientX;MV.y=e.clientY;clearTimeout(MV.tm);
-  MV.tm=setTimeout(()=>{const dx=MV.dx,dy=MV.dy,ax=Math.abs(dx),ay=Math.abs(dy);MV.dx=MV.dy=0;MV.x=null;if(Math.max(ax,ay)<25)return;
+  MV.tm=setTimeout(()=>{if(performance.now()-RM.ptrT<1500){MV.dx=MV.dy=0;MV.x=null;return;}const dx=MV.dx,dy=MV.dy,ax=Math.abs(dx),ay=Math.abs(dy);MV.dx=MV.dy=0;MV.x=null;if(Math.max(ax,ay)<25)return;
     const s=ax>ay?(dx<0?"MV:left":"MV:right"):(dy<0?"MV:up":"MV:down");rmLog("🖱️ "+rmName(s));
     if(RM.learn){if(COARSE)RM.learn(s);return;}const a=rmCustom(s);if(a&&cur==="read"&&!LOCKED()&&!shOpen)rmDo(a);},170);},{passive:true});
 /* شاشة فحص الريموت: تبين كل شي يوصل من الريموت */
@@ -1430,7 +1437,7 @@ function rmLearn(){rmMedia(true);const ST=RM_ACTS,IC2={next:"⏭",back:"⏮",up:
     const hd=el("div","rmHeard");hd.append(el("small",null,t("rmHeard")));const hv=el("b",null,t("rmNone"));hv.id="rmHeard";hd.append(hv);B.append(hd);
     const sk=el("button","btn w",t(step==="next"?"rmCancel":"rmSkip"));sk.style.marginTop="10px";sk.addEventListener("click",()=>{if(step==="next"){end();remoteSheet();}else adv();});B.append(sk);
     B.append(el("p","note",t("rmNoKey")));});
-  const fin=()=>{const K={};ST.forEach(a=>K[a]=got[a]||null);S.rmKeys=K;if(S.rmHold==null)S.rmHold=true;save();step="done";end();if(rmUsesMedia())rmMedia(true);draw();};
+  const fin=()=>{const K={v2:1};ST.forEach(a=>K[a]=got[a]||null);S.rmKeys=K;if(S.rmHold==null)S.rmHold=true;save();step="done";end();if(rmUsesMedia())rmMedia(true);draw();};
   RM.learn=c=>{if(step==="done")return;const h=$("rmHeard");if(h)h.textContent=rmName(c);
     const prev=ST.find(a=>got[a]===c);if(prev&&!(step==="pause"&&prev==="play")){toast(t("rmDup",noEmo(t(RM_LB[prev]))));return;}
     if(RM.lw)return;HAP();got[step]=c;RM.lw=1;setTimeout(()=>{RM.lw=0;adv();},250);};
