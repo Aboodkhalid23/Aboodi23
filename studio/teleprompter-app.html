@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-title" content="Noto">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400..900&family=Cairo:wght@600..900&family=Noto+Kufi+Arabic:wght@600..900&family=Almarai:wght@700;800&family=Noto+Naskh+Arabic:wght@600..700&family=Readex+Pro:wght@400..700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400..900&family=Cairo:wght@600..900&family=Noto+Kufi+Arabic:wght@600..900&family=Almarai:wght@700;800&family=Noto+Naskh+Arabic:wght@600..700&family=Readex+Pro:wght@400..700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=Tajawal:wght@700;800;900&family=Alexandria:wght@500..800&family=Rubik:wght@500..800&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Noto 3: ملقّن بطريقتين (جملة جملة أو تمرير تلقائي). ثلاث شاشات (سكريبتاتك، التعديل، القراءة) + لوحة وحدة. */
 :root{--bg:#0e0f12;--s1:#1a1b1f;--s2:#24252a;--s3:#303137;--line:#2a2b31;--fg:#f4f3f0;--mut:#9a9ba3;--acc:#2160ff;--acc2:#4d82ff;--rec:#ff3b30;--amber:#f5a524;--ok:#34c759;
@@ -89,7 +89,7 @@ a.btn{color:var(--fg)}
 #tally i{display:block;height:100%;width:0;background:var(--acc2);margin-inline-start:0}
 #tally.warn i{background:var(--amber)}
 .rStage{flex:1;min-height:0;position:relative;overflow:hidden}
-#cardV{position:absolute;inset:0;padding:4px max(4%,var(--sal)) 4px max(4%,var(--sar));display:flex;flex-direction:column;align-items:center;gap:8px}
+#cardV{touch-action:none;position:absolute;inset:0;padding:4px max(4%,var(--sal)) 4px max(4%,var(--sar));display:flex;flex-direction:column;align-items:center;gap:8px}
 #cardV.mir,#scrollV.mir{transform:scaleX(-1)}
 .sCue{font-family:var(--ui);font-size:clamp(17px,2.6vh,26px);font-weight:800;color:var(--amber);text-align:center;line-height:1.5}
 .cutPre{white-space:pre-wrap;direction:ltr;text-align:left;font:600 14px/1.7 ui-monospace,Menlo,monospace;background:var(--s2);border-radius:12px;padding:10px 12px;margin:8px 0;max-height:220px;overflow:auto}
@@ -211,6 +211,7 @@ html[dir=ltr] .sw.on::after{transform:translateX(20px)}
 .nav .nch{color:var(--mut);opacity:.6;display:grid;flex:none}
 .bkBtn{display:inline-flex;align-items:center;gap:3px;background:none;border:0;color:var(--acc2);font:600 15px var(--ui);padding:4px 0 6px;cursor:pointer}
 .rmMap{border:1px solid var(--line);border-radius:16px;padding:2px 14px;margin:6px 0 14px}
+.rmHeard{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(91,140,255,.12);display:flex;flex-direction:column;gap:4px;text-align:center}.rmHeard b{font-size:17px;unicode-bidi:plaintext}
 .rmMr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.rmMr:last-child{border-bottom:0}.rmMr span{color:var(--mut)}.rmMr b{font-size:16px}
 .dvRow{display:flex;align-items:center;gap:12px;width:100%;padding:11px 2px;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;text-align:start;cursor:pointer}
 .dvRow:active{opacity:.55}.dvRow .di{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;flex:none}
@@ -295,8 +296,23 @@ html[dir=ltr] .scr.pushF{--pdx:44px}html[dir=ltr] .scr.pushB{--pdx:-44px}
 #splash .pro img{position:relative;width:min(30vmin,132px);height:auto;aspect-ratio:1;border-radius:24%;inset:auto;opacity:0;transform:scale(.9);box-shadow:0 24px 60px -18px rgba(36,82,214,.55);animation:none}
 #splash .pro b{font:700 26px/1 "Readex Pro",-apple-system,system-ui,sans-serif;letter-spacing:.5px;color:#f2f1ee;opacity:0;transform:translateY(6px)}
 #splash .pro .pg{position:absolute;left:50%;top:38%;width:min(60vmin,260px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(36,82,214,.35),transparent 70%);opacity:0}
-#splash.go .pro img{animation:proIn .7s cubic-bezier(.2,.8,.2,1) forwards}
-#splash.go .pro b{animation:proIn .6s cubic-bezier(.2,.8,.2,1) .28s forwards}
+#splash .pro .ic{position:relative;width:min(32vmin,140px);aspect-ratio:1;border-radius:24%;overflow:hidden;opacity:0;transform:scale(.55) rotate(-12deg);filter:blur(12px);box-shadow:0 26px 70px -18px rgba(36,82,214,.75)}
+#splash .pro .ic img{position:static;display:block;width:100%;height:100%;border-radius:0;opacity:1;transform:none;animation:none;box-shadow:none}
+#splash .pro .ic::after{content:"";position:absolute;inset:-30%;background:linear-gradient(110deg,transparent 38%,rgba(255,255,255,.7) 50%,transparent 62%);transform:translateX(-130%)}
+#splash .pro .ring{position:absolute;left:50%;top:calc(min(32vmin,140px)/2);width:min(32vmin,140px);aspect-ratio:1;border-radius:50%;border:2px solid rgba(110,150,255,.7);transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none}
+#splash .pro b{display:flex;gap:1px;direction:ltr;font-size:32px}
+#splash .pro b span{display:inline-block;opacity:0;transform:translateY(16px)}
+#splash .pro small{font:500 13px/1 "Readex Pro",system-ui,sans-serif;color:#8d93a3;letter-spacing:.18em;opacity:0;margin-top:-6px}
+#splash.go .pro .ic{animation:icIn .85s cubic-bezier(.2,.9,.25,1.25) .08s forwards}
+#splash.go .pro .ic::after{animation:icSweep .75s ease .85s forwards}
+#splash.go .pro .ring{animation:ringOut 1.3s cubic-bezier(.2,.7,.2,1) .2s forwards}
+#splash.go .pro .ring.r2{animation-delay:.5s}
+#splash.go .pro b span{animation:proIn .5s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(.9s + var(--i)*.08s)}
+#splash.go .pro small{animation:proG .6s ease 1.35s forwards}
+#splash.go .pro b{opacity:1;transform:none}
+@keyframes icIn{60%{filter:blur(0);opacity:1}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes icSweep{to{transform:translateX(130%)}}
+@keyframes ringOut{0%{opacity:0}25%{opacity:.9}to{opacity:0;transform:translate(-50%,-50%) scale(2.6)}}
 #splash.go .pro .pg{animation:proG 1.2s ease forwards}
 @keyframes proIn{to{opacity:1;transform:none}}@keyframes proG{to{opacity:1}}
 #splash .stage{position:relative;width:min(46vmin,230px);aspect-ratio:1;display:grid;place-items:center}
@@ -355,13 +371,13 @@ html[dir=ltr] .scr.pushF{--pdx:44px}html[dir=ltr] .scr.pushB{--pdx:-44px}
 /* حركات البداية: كلها تنتهي بالشعار الحقيقي وكلمة Noto، والتطبيق ما يفتح إلا لما تخلص */
 var V=["pro"];
 function play(){var old=document.getElementById("splash");if(old)old.remove();var s=document.createElement("div");s.id="splash";s.className="v-pro";s.setAttribute("aria-hidden","true");
- s.innerHTML='<div class="pro"><div class="pg"></div><img alt=""><b>Noto</b></div>';
+ s.innerHTML='<div class="pro"><div class="pg"></div><i class="ring"></i><i class="ring r2"></i><div class="ic"><img alt=""></div><b>'+"Noto".split("").map(function(c,i){return '<span style="--i:'+i+'">'+c+'</span>';}).join("")+'</b><small>TELEPROMPTER</small></div>';
  var li=document.querySelector(".brand .logoImg");if(li&&li.src)s.querySelector("img").src=li.src;
  (document.body||document.documentElement).appendChild(s);var started=false;s.addEventListener("pointerdown",function(){s.classList.add("out");setTimeout(function(){s.remove();},420);});
  function start(){if(started||document.visibilityState==="hidden")return;started=true;requestAnimationFrame(function(){requestAnimationFrame(function(){s.classList.add("go");
-   setTimeout(function(){s.classList.add("out");setTimeout(function(){s.remove();},450);},1250);});});}
+   setTimeout(function(){s.classList.add("out");setTimeout(function(){s.remove();},450);},2300);});});}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();document.addEventListener("visibilitychange",start);}
-window.__notoSplash=play;window.__notoSplashList=V;var once=false;try{once=sessionStorage.getItem("notoSp")==="1";sessionStorage.setItem("notoSp","1");}catch(e){}if(!once)play();})();</script>
+window.__notoSplash=play;window.__notoSplashList=V;play();})();</script>
 <div id="lock" hidden>
   <img class="logoImg" alt="">
   <div class="lt" id="lockMsg"></div>
@@ -423,7 +439,7 @@ window.__notoSplash=play;window.__notoSplashList=V;var once=false;try{once=sessi
 
 <div id="scrim"></div>
 <div id="sheet" role="dialog"><div class="shGrab"></div><div class="shH"><b id="shT"></b><button class="ib" id="shX"></button></div><div class="shB" id="shB"></div></div>
-<input type="file" id="fileIn" accept=".pdf,.docx,.doc,.txt,.md,.rtf,.gdoc,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+<input type="file" id="fileIn" accept=".pdf,.docx,.doc,.txt,.md,.rtf,.gdoc,.odt,.html,.htm,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
 <div id="toast" role="status" aria-live="polite"></div><div id="rmWait"></div>
 
 <script>
@@ -436,7 +452,7 @@ const hasClaude=!!(window.claude&&window.claude.use);
 const STANDALONE=!hasClaude;
 const use=n=>hasClaude?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 const LOGO="data:image/jpeg;base64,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";
-document.querySelectorAll(".logoImg").forEach(i=>i.src=LOGO);
+document.querySelectorAll(".logoImg,#splash .ic img").forEach(i=>i.src=LOGO);
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
 const IC=(d,s,w)=>'<svg width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||2.2)+'" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
 const I={x:'<path d="M6 6l12 12M18 6 6 18"/>',chevR:'<path d="m9 6 6 6-6 6"/>',chevL:'<path d="m15 6-6 6 6 6"/>',
@@ -557,7 +573,7 @@ dvS7:"انسخ الرابط الي يطلع تحت «Web app URL»، والصق�
 dvBadUrl:"هذا مو الرابط الصحيح. لازم يبدي بـ script.google.com",dvFail:"ما گدرت أوصل للدرايف. تأكد من الإنترنت، وإنك اخترت «Anyone»، وجرّب مرة ثانية.",
 dvKey:"الكود الي بصفحة گوگل مو مال هذا الجهاز. ارجع انسخ الكود من جديد، والصقه بمكان القديم، واحفظ، وسوّ «New deployment».",dvOk:"انربط الدرايف ✓",
 dvRecent:"آخر السكربتات",dvFolders:"المجلدات",dvSearch:"دوّر على سكربت…",dvEmpty:"ماكو سكربتات هنا",dvHome:"الدرايف",dvOpening:"دا أفتح السكربت…",dvLoading:"دا أجيب ملفاتك…",
-dvLocal:"من ملفات الآيفون",dvUnlink:"افصل الدرايف",dvAgain:"اربط من جديد",rmTestS:"اضغط أزرار الريموت وحدة وحدة. كل ضغطة لازم تطلع سطر هنا. إذا ما طلع شي، الريموت مو واصل للتطبيق (جرّب تطفيه وتشغّله، أو غيّر وضعه). صوّر هاي الشاشة ودزها إذا بقت المشكلة.",rmFlip:"اعكس الأسهم",rmFlipS:"إذا ريموتك يطلع يمين لما تدوس يسار، وجوه لما تدوس فوق، خلّي هذا شغّال.",rmCancel:"إلغاء",rmHold:"الجملة تنتظر الريموت",rmHoldS:"لما تخلص الجملة تبقى گدامك لحد ما تدوس الزر. عيدها شگد ما تريد، وبالزر تروح للجاية. الزر الوسطي يوگّف ويشغّل.",rmLearnB:"علّم التطبيق على الريموت",rmRelearn:"علّمه من جديد",rmReset:"رجّع الأزرار الأصلية",rmHow:"أغلب ريموتات قارئ النصوص تشتغل وحدها. إذا ما اشتغل ريموتك، دوس «علّم التطبيق» واضغط أزراره.",rmHave:"⏭ الجاية: {0}  ·  🔁 عيد الجملة: {1}. ضغطتين سريعة على زر الإعادة = ترجع للجملة الي قبل.",rmLearnT:"🎮 علّم الريموت",rmPressNext:"اضغط بالريموت الزر الي تريده ينقلك للجملة الجاية",rmPressBack:"هسه اضغط الزر الي تريده يعيد نفس الجملة",rmPressS:"الريموت لازم يكون مربوط بالبلوتوث بهذا الجهاز",rmSkip:"تخطّى (أستخدم الأصلي)",rmNoKey:"ضغطت وما صار شي؟ بعض الريموتات بيها وضع (مود). حوّله لوضع الكيبورد أو العرض (PPT)، أو جرّب وضع الموسيقى. أزرار الصوت (+ و −) ما تشتغل بالمتصفح.",rmDone:"✓ تمام! التطبيق تعلّم ريموتك",rmNextL:"⏭ الجملة الجاية",rmBackL:"⏮ الجملة الي قبلها",rmDef:"الأصلي",rmSpace:"المسافة",rmWait:"🎮 اضغط الزر للجملة الجاية",rmEnd:"🎮 اضغط الزر حتى تخلص",rmAutoT:"🎮 انربط الريموت: الجملة تنتظر ضغطتك",vfRow:"يمشي ويا صوتك",vfRowS:"الجملة تتبدّل لما تخلص تگولها، وتنتظرك إذا وگفت أو تلعثمت. وإذا عدت جملة، ينحفظ مكانها للمونتير.",vfC:"صوتك",vfTm:"المؤقت",vfNo:"جهازك ما يدعم متابعة الصوت. رجعت للمؤقت.",vfDeny:"ما انطيت إذن المايك. اسمح لـ Noto بالمايك من إعدادات الجهاز.",vfNet:"متابعة الصوت تحتاج نت. رجعت للمؤقت.",vfOnT:"🎙️ صار يمشي ويا صوتك",vfOffT:"⏱️ رجع يمشي بالمؤقت",vfCam:"وانت تصوّر هنا، يمشي بالمؤقت",vfAgain:"🔁 انحفظ: عدت الجملة",daf:"الطلاقة",dafT:"سماعة الطلاقة",dafS:"تسمع صوتك بالسماعة متأخر شوية صغيرة. هالشي يساعد ناس هواية يحچون بسلاسة أكثر ويقل التلعثم، خصوصاً وهم يقرون. مو كل الناس تستفاد، فجرّبه وشوف.",dafWarn:"البس سماعات قبل ما تشغّله، وإلا يطلع صفير. السماعة الي بسلك أحسن، لأن البلوتوث يأخّر الصوت من عنده.",dafDelay:"مقدار التأخير",dl1:"خفيف",dl2:"متوسط",dl3:"أكثر",dl4:"قوي",dafBt:"سماعتك بلوتوث؟ اختار «خفيف».",vLo:"واطي",vMid:"عادي",vHi:"عالي",dafVol:"علو صوتك بالسماعة",dafGo:"شغّل الطلاقة",dafEnd:"طفّي الطلاقة",dafOn:"🎧 الطلاقة شغّالة",dafOff:"الطلاقة طفت",dafNo:"ما گدرت أشغّل المايك.",
+rmUpL:"⏫ صعود (الكلام يرجع لفوق)",rmDownL:"⏬ نزول (الكلام يتقدم)",rmPlayL:"▶️ تشغيل",rmPauseL:"⏸ توقيف",rmPressUp:"اضغط الزر الي تريده يصعّد الكلام لفوق",rmPressDown:"اضغط الزر الي تريده ينزّل الكلام",rmPressPlay:"اضغط الزر الي تريده يشغّل",rmPressPause:"اضغط الزر الي تريده يوگّف. إذا نفس زر التشغيل اضغطه، ويصير يشغّل ويوگّف",rmHeard:"آخر شي وصلني من الريموت:",rmNone:"بعد ما وصلني شي…",rmDup:"هذا الزر علّمته قبل لـ «{0}». اضغط زر ثاني، أو دوس تخطّى",rmStep:"الزر {0} من ٦",autoPlanR:"اقتراحات الذكاء أول ما أفتح سكربت",autoPlanS:"تطلع وحدها نافذة الخطة والذكاء (Gemini). مطفية حتى ما تزعجك، وتلگاها بزر «أدوات» وقت القراءة.",gdT:"هذا ملف Google Docs مختصر",gdS:"الآيفون يعطي ملفات Google Docs كاختصار، مو كلام. افتحه هيج مرة وحدة:",gd1:"افتح الملف بتطبيق Google Docs",gd2:"دوس ⋮ فوق، وبعدين «مشاركة وتصدير»، وبعدين «إرسال نسخة»",gd3:"اختار PDF أو Word، وبعدين «حفظ في الملفات»",gd4:"ارجع لنوتو وافتح النسخة الجديدة. أو أسهل: بـ Google Docs حدّد كل الكلام وانسخه، وارجع دوس «الصق من الحافظة»",gdOpen:"افتح الملف بـ Google Docs",gdPick:"اختار ملف ثاني",voiceC:"الصوت",toolsC:"أدوات",modeCard:"جملة بجملة",modeScroll:"تمرير",modeCardT:"🃏 صار جملة بجملة",modeScrollT:"📜 صار تمرير تلقائي",voiceT:"🎧 الصوت والاستماع",toolsT:"🧰 أدوات القراءة",selfS:"سجّل صوتك وانت تگول المقطع، وبعدين اسمعه",dafS2:"تسمع صوتك متأخر شوية بالسماعة، يقلل التلعثم",listenS:"التطبيق يقرالك الجملة حتى تسمع شلون تنگال",zoomT:"حجم الخط {0}%",dvLocal:"من ملفات الآيفون",dvUnlink:"افصل الدرايف",dvAgain:"اربط من جديد",rmTestS:"اضغط أزرار الريموت وحدة وحدة. كل ضغطة لازم تطلع سطر هنا. إذا ما طلع شي، الريموت مو واصل للتطبيق (جرّب تطفيه وتشغّله، أو غيّر وضعه). صوّر هاي الشاشة ودزها إذا بقت المشكلة.",rmFlip:"اعكس الأسهم",rmFlipS:"إذا ريموتك يطلع يمين لما تدوس يسار، وجوه لما تدوس فوق، خلّي هذا شغّال.",rmCancel:"إلغاء",rmHold:"الجملة تنتظر الريموت",rmHoldS:"لما تخلص الجملة تبقى گدامك لحد ما تدوس الزر. عيدها شگد ما تريد، وبالزر تروح للجاية. الزر الوسطي يوگّف ويشغّل.",rmLearnB:"علّم التطبيق على الريموت",rmRelearn:"علّمه من جديد",rmReset:"رجّع الأزرار الأصلية",rmHow:"أغلب ريموتات قارئ النصوص تشتغل وحدها. إذا ما اشتغل ريموتك، دوس «علّم التطبيق» واضغط أزراره.",rmHave:"⏭ الجاية: {0}  ·  🔁 عيد الجملة: {1}. ضغطتين سريعة على زر الإعادة = ترجع للجملة الي قبل.",rmLearnT:"🎮 علّم الريموت",rmPressNext:"اضغط بالريموت الزر الي تريده ينقلك للجملة الجاية",rmPressBack:"اضغط الزر الي تريده يرجعك للجملة الي قبلها",rmPressS:"الريموت لازم يكون مربوط بالبلوتوث بهذا الجهاز",rmSkip:"تخطّى (أستخدم الأصلي)",rmNoKey:"ضغطت وما صار شي؟ بعض الريموتات بيها وضع (مود). حوّله لوضع الكيبورد أو العرض (PPT)، أو جرّب وضع الموسيقى. أزرار الصوت (+ و −) ما تشتغل بالمتصفح.",rmDone:"✓ تمام! التطبيق تعلّم ريموتك",rmNextL:"⏭ الجملة الجاية",rmBackL:"⏮ الجملة الي قبلها",rmDef:"الأصلي",rmSpace:"المسافة",rmWait:"🎮 اضغط الزر للجملة الجاية",rmEnd:"🎮 اضغط الزر حتى تخلص",rmAutoT:"🎮 انربط الريموت: الجملة تنتظر ضغطتك",vfRow:"يمشي ويا صوتك",vfRowS:"الجملة تتبدّل لما تخلص تگولها، وتنتظرك إذا وگفت أو تلعثمت. وإذا عدت جملة، ينحفظ مكانها للمونتير.",vfC:"صوتك",vfTm:"المؤقت",vfNo:"جهازك ما يدعم متابعة الصوت. رجعت للمؤقت.",vfDeny:"ما انطيت إذن المايك. اسمح لـ Noto بالمايك من إعدادات الجهاز.",vfNet:"متابعة الصوت تحتاج نت. رجعت للمؤقت.",vfOnT:"🎙️ صار يمشي ويا صوتك",vfOffT:"⏱️ رجع يمشي بالمؤقت",vfCam:"وانت تصوّر هنا، يمشي بالمؤقت",vfAgain:"🔁 انحفظ: عدت الجملة",daf:"الطلاقة",dafT:"سماعة الطلاقة",dafS:"تسمع صوتك بالسماعة متأخر شوية صغيرة. هالشي يساعد ناس هواية يحچون بسلاسة أكثر ويقل التلعثم، خصوصاً وهم يقرون. مو كل الناس تستفاد، فجرّبه وشوف.",dafWarn:"البس سماعات قبل ما تشغّله، وإلا يطلع صفير. السماعة الي بسلك أحسن، لأن البلوتوث يأخّر الصوت من عنده.",dafDelay:"مقدار التأخير",dl1:"خفيف",dl2:"متوسط",dl3:"أكثر",dl4:"قوي",dafBt:"سماعتك بلوتوث؟ اختار «خفيف».",vLo:"واطي",vMid:"عادي",vHi:"عالي",dafVol:"علو صوتك بالسماعة",dafGo:"شغّل الطلاقة",dafEnd:"طفّي الطلاقة",dafOn:"🎧 الطلاقة شغّالة",dafOff:"الطلاقة طفت",dafNo:"ما گدرت أشغّل المايك.",
  secPerN:"{0} ث / {1} كلمات",wpcRow:"كلمات بكل مقطع",wpcS:"كم كلمة تطلع بالشاشة بكل مرة",wordsU:"كلمات",secRowN:"ثواني لكل مقطع ({0} كلمات)",
  aBack5:"رجوع 5 ثواني",aFwd5:"قدّام 5 ثواني",aEnd:"المقطع الجاي",aPrevPara:"المقطع الي قبله"},
 en:{
@@ -656,7 +672,7 @@ dvS7:"Copy the Web app URL, paste it here and tap Link.",dvUrlPh:"Paste the link
 dvBadUrl:"That's not the right link. It must start with script.google.com",dvFail:"Couldn't reach Drive. Check the internet and that you picked Anyone, then try again.",
 dvKey:"The code on the Google page isn't this device's. Copy the code again, paste it over the old one, save, and do New deployment.",dvOk:"Drive linked ✓",
 dvRecent:"Latest scripts",dvFolders:"Folders",dvSearch:"Search scripts…",dvEmpty:"No scripts here",dvHome:"Drive",dvOpening:"Opening the script…",dvLoading:"Getting your files…",
-dvLocal:"From iPhone files",dvUnlink:"Unlink Drive",dvAgain:"Link again",rmTestS:"Press the remote buttons one by one. Each press should add a line here. If nothing appears, the remote isn't reaching the app (turn it off and on, or change its mode). Screenshot this if the problem stays.",rmFlip:"Flip arrows",rmFlipS:"Turn on if your remote sends right when you press left, and down when you press up.",rmCancel:"Cancel",rmHold:"Line waits for the remote",rmHoldS:"When a line ends it stays on screen until you press the button. Retake it as often as you like, then press for the next.",rmLearnB:"Teach the app my remote",rmRelearn:"Teach again",rmReset:"Reset to default buttons",rmHow:"Most teleprompter remotes work out of the box. If yours doesn't, tap Teach and press its buttons.",rmHave:"⏭ Next: {0}  ·  🔁 Retake: {1}. Double-press retake = previous line.",rmLearnT:"🎮 Teach your remote",rmPressNext:"Press the remote button you want for NEXT line",rmPressBack:"Now press the button you want for RETAKE",rmPressS:"The remote must be paired with this device over Bluetooth",rmSkip:"Skip (use default)",rmNoKey:"Nothing happened? Some remotes have modes: switch to keyboard or presentation (PPT) mode, or try music mode. Volume (+/−) buttons don't reach the browser.",rmDone:"✓ Done! The app learned your remote",rmNextL:"⏭ Next line",rmBackL:"⏮ The line before",rmDef:"Default",rmSpace:"Space",rmWait:"🎮 Press for the next line",rmEnd:"🎮 Press to finish",rmAutoT:"🎮 Remote connected: lines wait for your press",vfRow:"Follow my voice",vfRowS:"The part changes when you finish saying it, and waits if you pause or stumble. Retakes are saved for the editor.",vfC:"Voice",vfTm:"Timer",vfNo:"This device can't follow your voice. Back to the timer.",vfDeny:"Microphone not allowed. Allow it for Noto in device settings.",vfNet:"Voice follow needs internet. Back to the timer.",vfOnT:"🎙️ Following your voice",vfOffT:"⏱️ Back to the timer",vfCam:"While recording here, the timer is used",vfAgain:"🔁 Saved: you retook this",daf:"Fluency",dafT:"Fluency earphones",dafS:"You hear your own voice slightly delayed in your earphones. This helps many people speak more smoothly and stutter less, especially when reading. Not everyone benefits, so try it.",dafWarn:"Wear earphones before turning it on, or it will squeal. Wired is best: Bluetooth adds its own delay.",dafDelay:"Delay",dl1:"Light",dl2:"Medium",dl3:"More",dl4:"Strong",dafBt:"Bluetooth earphones? Choose Light.",vLo:"Low",vMid:"Normal",vHi:"High",dafVol:"Your voice level",dafGo:"Turn on",dafEnd:"Turn off",dafOn:"🎧 Fluency is on",dafOff:"Fluency is off",dafNo:"Couldn't start the microphone.",
+rmUpL:"⏫ Scroll up",rmDownL:"⏬ Scroll down",rmPlayL:"▶️ Play",rmPauseL:"⏸ Pause",rmPressUp:"Press the button you want for SCROLL UP",rmPressDown:"Press the button you want for SCROLL DOWN",rmPressPlay:"Press the button you want for PLAY",rmPressPause:"Press the button you want for PAUSE. If it's the same as play, press it and it will toggle",rmHeard:"Last thing the remote sent:",rmNone:"Nothing yet…",rmDup:"You already set this button for \"{0}\". Press another one, or tap Skip",rmStep:"Button {0} of 6",autoPlanR:"AI suggestions when I open a script",autoPlanS:"Shows the plan and AI (Gemini) window by itself. Off so it doesn't bother you; find it under Tools while reading.",gdT:"This is a Google Docs shortcut",gdS:"iPhone hands over Google Docs as a shortcut, not text. Open it like this once:",gd1:"Open the file in the Google Docs app",gd2:"Tap ⋮ at the top, then Share & export, then Send a copy",gd3:"Choose PDF or Word, then Save to Files",gd4:"Come back to Noto and open the new copy. Or easier: select all the text in Google Docs, copy it, and tap Paste from clipboard",gdOpen:"Open in Google Docs",gdPick:"Choose another file",voiceC:"Audio",toolsC:"Tools",modeCard:"Line by line",modeScroll:"Scroll",modeCardT:"🃏 Line by line",modeScrollT:"📜 Auto scroll",voiceT:"🎧 Audio & listening",toolsT:"🧰 Reading tools",selfS:"Record yourself saying the part, then listen",dafS2:"Hear your voice slightly delayed, reduces stutter",listenS:"The app reads the line so you hear how it sounds",zoomT:"Text size {0}%",dvLocal:"From iPhone files",dvUnlink:"Unlink Drive",dvAgain:"Link again",rmTestS:"Press the remote buttons one by one. Each press should add a line here. If nothing appears, the remote isn't reaching the app (turn it off and on, or change its mode). Screenshot this if the problem stays.",rmFlip:"Flip arrows",rmFlipS:"Turn on if your remote sends right when you press left, and down when you press up.",rmCancel:"Cancel",rmHold:"Line waits for the remote",rmHoldS:"When a line ends it stays on screen until you press the button. Retake it as often as you like, then press for the next.",rmLearnB:"Teach the app my remote",rmRelearn:"Teach again",rmReset:"Reset to default buttons",rmHow:"Most teleprompter remotes work out of the box. If yours doesn't, tap Teach and press its buttons.",rmHave:"⏭ Next: {0}  ·  🔁 Retake: {1}. Double-press retake = previous line.",rmLearnT:"🎮 Teach your remote",rmPressNext:"Press the remote button you want for NEXT line",rmPressBack:"Press the button you want for the line BEFORE",rmPressS:"The remote must be paired with this device over Bluetooth",rmSkip:"Skip (use default)",rmNoKey:"Nothing happened? Some remotes have modes: switch to keyboard or presentation (PPT) mode, or try music mode. Volume (+/−) buttons don't reach the browser.",rmDone:"✓ Done! The app learned your remote",rmNextL:"⏭ Next line",rmBackL:"⏮ The line before",rmDef:"Default",rmSpace:"Space",rmWait:"🎮 Press for the next line",rmEnd:"🎮 Press to finish",rmAutoT:"🎮 Remote connected: lines wait for your press",vfRow:"Follow my voice",vfRowS:"The part changes when you finish saying it, and waits if you pause or stumble. Retakes are saved for the editor.",vfC:"Voice",vfTm:"Timer",vfNo:"This device can't follow your voice. Back to the timer.",vfDeny:"Microphone not allowed. Allow it for Noto in device settings.",vfNet:"Voice follow needs internet. Back to the timer.",vfOnT:"🎙️ Following your voice",vfOffT:"⏱️ Back to the timer",vfCam:"While recording here, the timer is used",vfAgain:"🔁 Saved: you retook this",daf:"Fluency",dafT:"Fluency earphones",dafS:"You hear your own voice slightly delayed in your earphones. This helps many people speak more smoothly and stutter less, especially when reading. Not everyone benefits, so try it.",dafWarn:"Wear earphones before turning it on, or it will squeal. Wired is best: Bluetooth adds its own delay.",dafDelay:"Delay",dl1:"Light",dl2:"Medium",dl3:"More",dl4:"Strong",dafBt:"Bluetooth earphones? Choose Light.",vLo:"Low",vMid:"Normal",vHi:"High",dafVol:"Your voice level",dafGo:"Turn on",dafEnd:"Turn off",dafOn:"🎧 Fluency is on",dafOff:"Fluency is off",dafNo:"Couldn't start the microphone.",
  secPerN:"{0}s / {1} words",wpcRow:"Words per part",wpcS:"How many words show on screen each time",wordsU:"words",secRowN:"Seconds per part ({0} words)",
  aBack5:"Back 5 seconds",aFwd5:"Forward 5 seconds",aEnd:"Next section",aPrevPara:"Previous section"}};
 const t=(k,...a)=>{let s=(T[S.lang]||T.ar)[k];if(s==null)s=T.ar[k]||k;a.forEach((v,i)=>{s=s.replace("{"+i+"}",v);});return s;};
@@ -706,7 +722,8 @@ async function pinHash(pin){
 /* ---------- الخطوط والألوان (كل الخطوط مفحوصة: بيها گ چ پ ڤ) ---------- */
 const FONTS=[{id:"vazir",ar:"وزير",en:"Vazir",css:"Vazirmatn",w:[600,800,900]},{id:"cairo",ar:"القاهرة",en:"Cairo",css:"Cairo",w:[600,800,900]},
   {id:"kufi",ar:"كوفي",en:"Kufi",css:"Noto Kufi Arabic",w:[600,800,900]},{id:"almarai",ar:"المراعي",en:"Almarai",css:"Almarai",w:[700,800,800]},{id:"naskh",ar:"نسخ",en:"Naskh",css:"Noto Naskh Arabic",w:[600,700,700]},
-  {id:"readex",ar:"ريدكس (أوضح للقراءة)",en:"Readex Pro",css:"Readex Pro",w:[500,600,700]},{id:"plex",ar:"بلكس",en:"IBM Plex Arabic",css:"IBM Plex Sans Arabic",w:[500,600,700]}];
+  {id:"readex",ar:"ريدكس (أوضح للقراءة)",en:"Readex Pro",css:"Readex Pro",w:[500,600,700]},{id:"plex",ar:"بلكس",en:"IBM Plex Arabic",css:"IBM Plex Sans Arabic",w:[500,600,700]},
+  {id:"tajawal",ar:"تجوال (عريض وواضح)",en:"Tajawal",css:"Tajawal",w:[700,800,900]},{id:"alex",ar:"الإسكندرية (عصري)",en:"Alexandria",css:"Alexandria",w:[500,650,800]},{id:"rubik",ar:"روبيك (ناعم)",en:"Rubik",css:"Rubik",w:[500,650,800]}];
 const THEMES=[{id:"white",ar:"أبيض",en:"White",bg:"#000000",fg:"#ffffff"},{id:"cream",ar:"كريمي مريح",en:"Soft cream",bg:"#15120d",fg:"#f2e3c2"},
   {id:"yellow",ar:"أصفر",en:"Yellow",bg:"#000000",fg:"#ffe14d"},{id:"blue",ar:"أزرق",en:"Blue",bg:"#000000",fg:"#8fb1ff"},{id:"red",ar:"أحمر",en:"Red",bg:"#000000",fg:"#ff5a52"},
   {id:"navy",ar:"كحلي",en:"Navy",bg:"#0b1a33",fg:"#ffffff"},{id:"paper",ar:"على أبيض",en:"On white",bg:"#f6f3ec",fg:"#111111"}];
@@ -832,9 +849,9 @@ function newSheet(){
 /* ---------- الملفات والدرايف ---------- */
 $("fileIn").addEventListener("change",async()=>{
   const f=$("fileIn").files&&$("fileIn").files[0];$("fileIn").value="";if(!f)return;closeSheet();
-  try{let x="";if(/\.docx$/i.test(f.name)||/wordprocessingml/.test(f.type))x=await readDocx(await f.arrayBuffer());else if(/\.pdf$/i.test(f.name)||/pdf/.test(f.type)){toast(t("pdfRead"));x=await readPdf(await f.arrayBuffer());}else if(/\.rtf$/i.test(f.name))x=rtfText(await f.text());else x=await f.text();
-    x=cleanText(x);if(!wc(x)){toast(t("fileEmpty"));return;}openEdit({id:"file-"+f.name+"-"+f.size,title:f.name.replace(/\.(docx|doc|txt|md|pdf|rtf)$/i,""),text:x,src:"file"},true);openRead(doc);
-  }catch(e){toast(t("fileBad"));}
+  try{let x=await readAny(f);
+    x=cleanText(x);if(!wc(x)){toast(t("fileEmpty"));return;}if(isJunk(x)){gdocHelp();return;}openEdit({id:"file-"+f.name+"-"+f.size,title:f.name.replace(/\.(docx|doc|txt|md|pdf|rtf|gdoc|odt|html?)$/i,""),text:x,src:"file"},true);openRead(doc);
+  }catch(e){if(e&&e.gdoc){gdocHelp(e.gdoc);return;}if(e&&e.message==="junk"){gdocHelp();return;}toast(t("fileBad"));}
 });
 /* قارئ PDF من موزيلا (github.com/mozilla/pdf.js، 50 ألف نجمة). محفوظ ويا التطبيق، ومقفول عنه تشغيل الأكواد (حماية من ثغرة 2024) */
 let pdfjsP=null;
@@ -854,7 +871,42 @@ async function readPdf(buf){const L=await loadPdfjs();const pdf=await L.getDocum
     out.push("");}
   return out.join("\n").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n");}
 function rtfText(x){return x.replace(/\{\\(fonttbl|colortbl|stylesheet|info)(?:[^{}]|\{[^{}]*\})*\}/g,"").replace(/\\par[d]?/g,"\n").replace(/\{\\\*[^{}]*\}/g,"").replace(/\\u(-?\d+)\??/g,(m,n)=>String.fromCharCode(n<0?65536+ +n:+n)).replace(/\\'([0-9a-f]{2})/gi,(m,h)=>String.fromCharCode(parseInt(h,16))).replace(/\\[a-z]+-?\d* ?/gi,"").replace(/[{}]/g,"");}
+/* نعرف نوع الملف من أول بايتات بيه، لأن ملفات Google Docs بالآيفون اسمها .gdoc ومحتواها ممكن يكون PDF أو وورد أو مضغوط */
+const isJunk=x=>{const s=x.slice(0,4000);if(!s)return false;let bad=0;for(const c of s){const k=c.charCodeAt(0);if(k===0xFFFD||(k<32&&k!==10&&k!==13&&k!==9)||(k>=0xE000&&k<=0xF8FF))bad++;}return bad/s.length>.03;};
+async function inflateAny(u8,fmt){const st=new Blob([u8]).stream().pipeThrough(new DecompressionStream(fmt));return new Uint8Array(await new Response(st).arrayBuffer());}
+async function readAny(f){let u=new Uint8Array(await f.arrayBuffer());
+  for(let k=0;k<2&&u[0]===0x1f&&u[1]===0x8b&&window.DecompressionStream;k++)u=await inflateAny(u,"gzip");
+  const head=String.fromCharCode(...u.subarray(0,16));
+  if(head.startsWith("%PDF")){toast(t("pdfRead"));return readPdf(u.buffer.slice(u.byteOffset,u.byteOffset+u.byteLength));}
+  if(u[0]===0x50&&u[1]===0x4b)return readZip(u.buffer.slice(u.byteOffset,u.byteOffset+u.byteLength));
+  if(u[0]===0xd0&&u[1]===0xcf)throw {gdoc:"old"};
+  let x=new TextDecoder("utf-8").decode(u);if(x.charCodeAt(0)===0xFEFF)x=x.slice(1);
+  if(isJunk(x)&&u[0]===0xff&&u[1]===0xfe)x=new TextDecoder("utf-16le").decode(u);
+  const tx=x.trim();
+  if(tx.startsWith("{\\rtf"))return rtfText(x);
+  if(tx.startsWith("{")){try{const j=JSON.parse(tx);const id=j.doc_id||j.resource_id||((j.url||"").match(/\/d\/([\w-]+)/)||[])[1];if(id||j.url)throw {gdoc:{id:String(id||"").replace(/^document:/,""),url:j.url||""}};}catch(e){if(e&&e.gdoc)throw e;}}
+  if(/^<(!doctype|html|\?xml|body|div|p)\b/i.test(tx))return htmlText(x);
+  if(isJunk(x))throw new Error("junk");return x;}
+function htmlText(x){const d=new DOMParser().parseFromString(x,"text/html");d.querySelectorAll("script,style,head").forEach(n=>n.remove());d.querySelectorAll("p,div,br,li,h1,h2,h3,h4,tr").forEach(n=>n.append("\n"));return (d.body?d.body.textContent:"").replace(/\n{3,}/g,"\n\n");}
+function gdocHelp(g){const url=g&&g.url?g.url:g&&g.id?"https://docs.google.com/document/d/"+g.id+"/edit":"";
+  openSheet(t("gdT"),B=>{B.append(el("p","note",t("gdS")));
+    const st=(n,x)=>{const r=el("div","stepN"),i=el("i",null,AR(n)),d=el("div");d.append(el("b",null,x));r.append(i,d);B.append(r);};
+    st(1,t("gd1"));st(2,t("gd2"));st(3,t("gd3"));st(4,t("gd4"));
+    if(url){const a=el("a","btn w",t("gdOpen"));a.href=url;a.target="_blank";a.rel="noopener";a.style.cssText="margin-top:12px;text-decoration:none";B.append(a);}
+    const c=el("button","btn p w",t("fromClip"));c.style.marginTop="10px";c.addEventListener("click",async()=>{try{const x=await navigator.clipboard.readText();if(!wc(x)){toast(t("clipEmpty"));return;}closeSheet();openEdit({id:"local-"+Date.now(),title:"",text:cleanText(x),src:"local"},true);openRead(doc);}catch(e){toast(t("clipNo"));}});B.append(c);
+    const f=el("button","btn w",t("gdPick"));f.style.marginTop="8px";f.addEventListener("click",()=>{closeSheet();$("fileIn").click();});B.append(f);});}
 async function inflateRaw(u8){if(window.DecompressionStream){const st=new Blob([u8]).stream().pipeThrough(new DecompressionStream("deflate-raw"));return new Uint8Array(await new Response(st).arrayBuffer());}throw new Error("no-inflate");}
+async function readZip(buf){const E=zipList(buf),td=new TextDecoder();const get=async e=>{const raw=new Uint8Array(buf,e.start,e.csize);return td.decode(e.method===0?raw:await inflateRaw(raw));};
+  const w=E.find(e=>e.name==="word/document.xml");if(w)return readDocx(buf);
+  const o=E.find(e=>e.name==="content.xml");if(o){const d=new DOMParser().parseFromString(await get(o),"application/xml");return Array.from(d.getElementsByTagName("text:p")).concat().map(p=>p.textContent).join("\n");}
+  const h=E.find(e=>/\.x?html?$/i.test(e.name));if(h)return htmlText(await get(h));
+  const tx=E.find(e=>/\.(txt|md)$/i.test(e.name));if(tx)return get(tx);
+  throw new Error("junk");}
+function zipList(buf){const dv=new DataView(buf),u8=new Uint8Array(buf),td=new TextDecoder(),out=[];let e=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65600);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break;}}
+  if(e<0)return out;let p=dv.getUint32(e+16,true);const n=dv.getUint16(e+10,true);
+  for(let k=0;k<n;k++){if(dv.getUint32(p,true)!==0x02014b50)break;const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    out.push({name:td.decode(u8.subarray(p+46,p+46+nl)),method,csize,start:lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true)});p+=46+nl+xl+cl;}return out;}
 async function readDocx(buf){
   const dv=new DataView(buf),u8=new Uint8Array(buf);let e=-1;
   for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65600);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break;}}
@@ -1011,14 +1063,14 @@ $("edGo").addEventListener("click",()=>{edSave();if(!wc(doc.text))return;openRea
 let raf=0,last=0,calmT=0,wake=null;
 const CARD=()=>S.mode!=="scroll";
 function openRead(d){
-  doc=Object.assign({},d);SENT=parse(doc.text);if(!SENT.length){openEdit(d);return;}loadAna();
+  if(isJunk(d.text||"")){gdocHelp();return;}doc=Object.assign({},d);SENT=parse(doc.text);if(!SENT.length){openEdit(d);return;}loadAna();
   spdReset();Object.assign(R,{cs:{},cuts:[],slow:{},t:0,playing:false,peek:false,clock:0,marks:[],lastMark:-1e9,extra:{},vel:0,anim:null,counting:false});$("rTime").textContent="00:00";
   const p=N.get("pos_"+doc.id,0);R.idx=Math.max(0,Math.min(SENT.length-1,p));if(R.idx>=SENT.length-1)R.idx=0;
-  show("read");$("cardV").hidden=!CARD();$("scrollV").hidden=CARD();$("gBox").hidden=CARD()||!S.box;buildPanel();applyLook();
+  show("read");wakeUi();$("cardV").hidden=!CARD();$("scrollV").hidden=CARD();$("gBox").hidden=CARD()||!S.box;buildPanel();applyLook();
   if(!CARD()){const k=N.get("spos_"+doc.id,0);R.pos=fromFrac(k>=.99?0:k);renderScroll();}
   setPlayUi();cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(loop);
   if(CARD()&&S.coach&&ANA.src!=="ai"&&Object.keys(PROV).some(isDirect))setTimeout(()=>{if(cur==="read")analyze(false).then(()=>{if(cur==="read"&&shOpen&&$("shT").textContent===t("planT"))planSheet();});},600);
-  if(CARD()&&!N.get("plan_"+doc.id,0))setTimeout(()=>{if(cur==="read"&&!R.playing&&!shOpen)planSheet();},350);
+  if(CARD()&&S.autoPlan&&!N.get("plan_"+doc.id,0))setTimeout(()=>{if(cur==="read"&&!R.playing&&!shOpen)planSheet();},350);
 }
 function applyLook(){const f=font(),th=theme(),rd=$("read");rd.style.setProperty("--tbg",th.bg);rd.style.setProperty("--tfg",th.fg);
   const fam='"'+f.css+'","Vazirmatn",system-ui,sans-serif',w=f.w[S.weight]||800;
@@ -1034,9 +1086,23 @@ function buildPanel(){
   else{setB("pFirst",IC(I.first,22),t("aPrevPara"));setB("pBack",IC(I.back,24)+'<small>5</small>',t("aBack5"));setB("pFwd",IC(I.fwd,24)+'<small>5</small>',t("aFwd5"));setB("pLast",IC(I.last,22),t("aEnd"));}
   const C=$("pChips");C.innerHTML="";const ch=(ic,x,fn)=>{const b=el("button","pChip");b.innerHTML=ic;b.append(x);b.addEventListener("click",fn);C.append(b);};
   ch(IC(I.aa,18),t("look"),()=>lookSheet());ch(IC('<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',18),t("list"),()=>listSheet());
-  if(card){ch("🐢 ",t("calmC")+(S.calm?" ✓":""),()=>{S.calm=!S.calm;save();toast(t(S.calm?"calmOnT":"calmOffT"));R.t=0;R.pk=-1;buildPanel();showSent();});ch(SR.rec?"⏹️ ":"🎙️ ",t(SR.rec?"selfStopC":"selfC"),()=>selfRec());if(SR.url&&!SR.rec)ch("🔁 ",t("selfAgain"),()=>selfPlay());ch("🎧 ",t("daf")+(DAF.on?" ✓":""),()=>dafSheet());ch("🎬 ",t("planC"),()=>planSheet());ch(IC(I.spark,18),t("easy"),()=>{pause();easySheet();});ch(IC(I.ear,18),t("listen"),()=>{pause();say(SENT[R.idx].t);});}
+  ch(card?"🃏 ":"📜 ",t(card?"modeCard":"modeScroll"),()=>{pause();S.mode=card?"scroll":"card";save();const d=docs.find(x=>x.id===doc.id)||doc;openRead(d);toast(t(S.mode==="scroll"?"modeScrollT":"modeCardT"));});
+  ch(SR.rec?"⏹️ ":"🎧 ",SR.rec?t("selfStopC"):t("voiceC")+(DAF.on||(card&&S.voice)?" ✓":""),()=>{if(SR.rec){selfRec();return;}voiceSheet();});
+  if(card)ch("🧰 ",t("toolsC")+(S.calm?" ✓":""),()=>toolsSheet());
   $("rClose").innerHTML=IC(I.x);$("rCam").innerHTML=IC(I.cam);$("rSet").innerHTML=IC(I.gear);
   $("stM").setAttribute("aria-label",t("aLess"));$("stP").setAttribute("aria-label",t("aMoreV"));stepUi();$("rCount").textContent="";}
+function optRow(B,ic,x,sub,fn){const b=el("button","opt"),h=el("span");h.style.cssText="display:flex;gap:10px;align-items:center";h.append(el("span",null,ic),el("span",null,x));b.append(h);if(sub)b.append(el("small",null,sub));b.addEventListener("click",fn);B.append(b);}
+/* كل شي يخص الصوت والاستماع بمكان واحد */
+function voiceSheet(){pause();const card=CARD();openSheet(t("voiceT"),B=>{
+  optRow(B,"🎙️",t("selfC"),t("selfS"),()=>{closeSheet();selfRec();});
+  if(SR.url)optRow(B,"🔁",t("selfAgain"),null,()=>selfPlay());
+  optRow(B,"🎧",t("daf")+(DAF.on?" ✓":""),t("dafS2"),()=>dafSheet());
+  if(card)optRow(B,"🔊",t("listen"),t("listenS"),()=>{closeSheet();say(SENT[R.idx].t);});
+  if(card){const g=grp(B);swRow(g,t("vfRow"),t("vfRowS"),!!S.voice,v=>{if(!!S.voice!==v)vfToggle();});swRow(g,t("spdRow"),t("spdRowS"),!!S.speedo,v=>{S.speedo=v;save();});}});}
+function toolsSheet(){pause();openSheet(t("toolsT"),B=>{
+  optRow(B,"🐢",t("calmC")+(S.calm?" ✓":""),t("calmRowS"),()=>{S.calm=!S.calm;save();toast(t(S.calm?"calmOnT":"calmOffT"));R.t=0;R.pk=-1;closeSheet();buildPanel();showSent();});
+  optRow(B,"🎬",t("planC"),t("planAiS"),()=>planSheet());
+  optRow(B,"✨",t("easy"),null,()=>easySheet());});}
 function stepUi(){if(CARD()&&S.calm)$("stV").textContent=t("calmLbl",S.calmWpm||100);else if(CARD())$("stV").textContent=R.playing?t("left",Math.max(0,Math.ceil(dur(R.idx)-R.t))):t("secPerN",S.sec,S.wpc||10);else $("stV").textContent=t("wpm",S.wpm);}
 $("stM").addEventListener("click",()=>{if(CARD()&&S.calm)S.calmWpm=Math.max(60,(S.calmWpm||100)-5);else if(CARD())S.sec=Math.max(3,S.sec-1);else S.wpm=Math.max(40,S.wpm-5);save();stepUi();});
 $("stP").addEventListener("click",()=>{if(CARD()&&S.calm)S.calmWpm=Math.min(170,(S.calmWpm||100)+5);else if(CARD())S.sec=Math.min(40,S.sec+1);else S.wpm=Math.min(260,S.wpm+5);save();stepUi();});
@@ -1203,8 +1269,10 @@ function rmNext(){if(cur!=="read")return;if(!CARD()){glide(R.pos+R.lineH*2);retu
 function rmBack(){if(cur!=="read")return;if(!CARD()){glide(R.pos-R.lineH*2);return;}HAP();RM.np=0;
   if(R.idx>0){go(R.idx-1,true);R.t=S.calm?-1.1:0;showSent();rmFx("⏮");}else{again();rmFx("🔁");}
   if(!R.playing&&!R.counting)play();}
-function rmAct(code,e){const K=S.rmKeys||{},raw=e?rmCode0(e):code;
-  if(K.next&&(K.next===raw||K.next===code))return "next";if(K.back&&(K.back===raw||K.back===code))return "back";if(K.stop&&(K.stop===raw||K.stop===code))return "stop";
+const RM_ACTS=["next","back","up","down","play","pause"];
+function rmMig(){const K=S.rmKeys;if(K&&K.stop&&K.play===undefined){K.play=K.stop;K.pause=K.stop;delete K.stop;save();}}
+function rmFind(x,y){const K=S.rmKeys||{};const hit=RM_ACTS.filter(a=>K[a]&&(K[a]===x||K[a]===y));if(!hit.length)return "";if(hit.includes("play")&&hit.includes("pause"))return "toggle";return hit[0];}
+function rmAct(code,e){rmMig();const raw=e?rmCode0(e):code;const f=rmFind(raw,code);if(f)return f;
   if(RM_NEXT.test(code))return "next";if(RM_BACK.test(code))return "back";if(RM_STOP.test(code))return "stop";return "";}
 function rmStop(){if(cur!=="read")return;HAP();if(R.playing||R.counting){pause();rmFx("⏸");}else{if(CARD())rmNext();else{play();rmFx("▶");}}}
 const LOCKED=()=>{const l=$("lock");return !!(l&&!l.hidden);};
@@ -1217,32 +1285,45 @@ function rmKey(e){if(LOCKED())return;const code=rmCode(e);rmLog("⌨️ "+(e.key
   if(code==="Escape"&&shOpen){closeSheet();return;}
   e.preventDefault();if(e.repeat)return;const now=performance.now();if(now-RM.lastK<140)return;RM.lastK=now;
   if(document.activeElement&&document.activeElement!==document.body&&document.activeElement.blur)document.activeElement.blur();
-  if(a==="stop"){rmStop();return;}if(CARD())rmAuto();if(a==="next")rmNext();else rmBack();}
+  rmDo(a);}
 window.addEventListener("keydown",rmKey,true);
 /* إدخال موحّد: كل شي يرسله الريموت (زر، سحبة، ضغطة، عجلة، حركة سهم) يتحول لإشارة وحدة، وينفهم أو يتعلّم */
 const RM_DEF={"SW:up":"next","SW:left":"next","SW:down":"back","SW:right":"back","WH:down":"next","WH:up":"back"};
-const rmCustom=s=>{const K=S.rmKeys||{};return ["next","back","stop"].find(a=>K[a]===s)||"";};
-function rmDo(a){if(a==="stop"){rmStop();return;}if(CARD())rmAuto();if(a==="next")rmNext();else rmBack();}
+const rmCustom=s=>rmFind(s,s);
+/* كل زر وشنو يسوي: الجاية، الي قبلها، صعود، نزول، تشغيل، توقيف (وإذا التشغيل والتوقيف نفس الزر: يبدّل) */
+function rmDo(a){if(cur!=="read")return;const card=CARD();
+  if(a==="stop"||a==="toggle"){rmStop();return;}
+  if(a==="play"){if(!R.playing&&!R.counting){HAP();if(card&&R.t>=dur(R.idx)-.05&&R.idx<SENT.length-1)go(R.idx+1,true);play();rmFx("▶");}else if(card&&S.rmHold&&R.t>=dur(R.idx)-.01)rmNext();return;}
+  if(a==="pause"){if(R.playing||R.counting){HAP();pause();rmFx("⏸");}return;}
+  if(!card){HAP();const k={next:2,back:-2,down:4,up:-4}[a]||0;glide(R.pos+R.lineH*k);return;}
+  rmAuto();if(a==="next"||a==="down")rmNext();else rmBack();}
 let rmWh=0,rmWhT=0;window.addEventListener("wheel",e=>{const d0=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX;rmLog("🖱️ "+t("sgWh")+" "+Math.round(e.deltaX)+","+Math.round(e.deltaY));
-  if(LOCKED())return;if(!RM.learn&&(cur!=="read"||!CARD()||shOpen))return;
+  if(LOCKED())return;if(!RM.learn&&(cur!=="read"||shOpen||(!CARD()&&!S.rmKeys)))return;
   rmWh+=d0;const now=performance.now();if(now-rmWhT<700){rmWh=0;return;}
-  if(Math.abs(rmWh)>=40){rmWhT=now;const s=rmWh>0?"WH:down":"WH:up";rmWh=0;if(RM.learn){RM.learn(s);return;}const a=rmCustom(s)||RM_DEF[s];if(a)rmDo(a);}},{passive:true});
+  if(Math.abs(rmWh)>=40){rmWhT=now;const s=rmWh>0?"WH:down":"WH:up";rmWh=0;if(RM.learn){RM.learn(s);return;}const a=rmCustom(s)||(CARD()?RM_DEF[s]:"");if(a)rmDo(a);}},{passive:true});
 /* سحبات وضغطات الشاشة: ريموتات «وضع الماوس» أو نوع تيك توك تسوي سحبة بدل زر */
 const GS={on:false,x:0,y:0,t:0,tg:null,hid:false,done:0};
 function gsStart(x,y,tg){GS.on=false;if(LOCKED()||sf.on)return;const inSh=!!(tg&&tg.closest&&tg.closest("#sheet"));
-  if(RM.learn){if(tg&&tg.closest&&tg.closest("button,a,input,textarea,select,label"))return;}else if(cur!=="read"||!CARD()||inSh)return;
-  GS.on=true;GS.x=x;GS.y=y;GS.t=performance.now();GS.tg=tg;GS.hid=$("read").classList.contains("hid");}
+  if(RM.learn){if(tg&&tg.closest&&tg.closest("button,a,input,textarea,select,label"))return;}else if(cur!=="read"||inSh||(!CARD()&&!S.rmKeys))return;
+  GS.on=true;GS.x=GS.lx=x;GS.y=GS.ly=y;GS.t=performance.now();GS.tg=tg;GS.hid=$("read").classList.contains("hid");}
 function gsEnd(x,y){if(!GS.on)return;GS.on=false;const now=performance.now();if(now-GS.done<140)return;
   const dx=x-GS.x,dy=y-GS.y,ax=Math.abs(dx),ay=Math.abs(dy),tg=GS.tg;let s="";
   if(Math.max(ax,ay)>=40)s=ax>ay*1.15?(dx<0?"SW:left":"SW:right"):(dy<0?"SW:up":"SW:down");
   else if(ax<14&&ay<14&&now-GS.t<650){if(!tg||!tg.closest||tg.closest("button,a,input,textarea,select,label,#rPanel,.rTop"))return;if(!RM.learn&&!tg.closest("#rStage"))return;s="TAP";}
   if(!s)return;GS.done=now;rmLog("👆 "+rmName(s));
   if(RM.learn){RM.learn(s);return;}
-  const c=rmCustom(s);
+  const c=rmCustom(s);if(!CARD()&&!c)return;
   if(s==="TAP"&&!c){if(GS.hid)return;if($("read").classList.contains("memo")){R.peek=true;tick();return;}toggle();return;}
   const a=c||RM_DEF[s];if(!a)return;const n2=performance.now();if(n2-RM.lastK<140)return;RM.lastK=n2;rmDo(a);}
 window.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button)return;gsStart(e.clientX,e.clientY,e.target);},true);
 window.addEventListener("pointerup",e=>gsEnd(e.clientX,e.clientY),true);
+window.addEventListener("pointermove",e=>{if(GS.on){GS.lx=e.clientX;GS.ly=e.clientY;}},{capture:true,passive:true});
+window.addEventListener("pointercancel",()=>{if(GS.on)gsEnd(GS.lx,GS.ly);},true);
+/* بإصبعين: كبّر وصغّر الخط وانت تقرا */
+const PZ={d:0,s:1,t:0};const pzD=e=>{const[a,b]=e.touches;return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);};
+window.addEventListener("touchstart",e=>{if(e.touches.length>1){GS.on=false;if(cur==="read"&&!shOpen&&!RM.learn){PZ.d=pzD(e);PZ.s=S.scale||1;}}},{capture:true,passive:true});
+window.addEventListener("touchmove",e=>{if(e.touches.length!==2||!PZ.d||cur!=="read")return;const v=Math.max(.6,Math.min(2.4,PZ.s*pzD(e)/PZ.d));if(Math.abs(v-S.scale)<.04)return;S.scale=+v.toFixed(2);clearTimeout(PZ.t);PZ.t=setTimeout(()=>{save();applyLook();toast(t("zoomT",Math.round(S.scale*100)));},70);},{capture:true,passive:true});
+window.addEventListener("touchend",e=>{if(e.touches.length<2)PZ.d=0;},{capture:true,passive:true});
 window.addEventListener("touchend",e=>{const c=e.changedTouches&&e.changedTouches[0];if(c)gsEnd(c.clientX,c.clientY);},{capture:true,passive:true});
 /* حركة السهم بدون ضغط (آيباد ويا ريموت بوضع الماوس): تنفهم بس إذا علّمتها للتطبيق */
 const MV={x:null,y:null,dx:0,dy:0,tm:0},COARSE=matchMedia("(pointer:coarse)").matches;
@@ -1251,7 +1332,7 @@ window.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"||e.buttons)
     const s=ax>ay?(dx<0?"MV:left":"MV:right"):(dy<0?"MV:up":"MV:down");rmLog("🖱️ "+rmName(s));
     if(RM.learn){if(COARSE)RM.learn(s);return;}const a=rmCustom(s);if(a&&cur==="read"&&!LOCKED()&&!shOpen)rmDo(a);},170);},{passive:true});
 /* شاشة فحص الريموت: تبين كل شي يوصل من الريموت */
-const RML=[];function rmLog(m){RML.unshift(new Date().toLocaleTimeString().slice(0,8)+"  "+m);RML.length=Math.min(RML.length,14);const x=$("rmLogBox");if(x)x.textContent=RML.join("\n");}
+const RML=[];function rmLog(m){const hh=$("rmHeard");if(hh&&RM.learn)hh.textContent=m.replace(/→.*$/,"");RML.unshift(new Date().toLocaleTimeString().slice(0,8)+"  "+m);RML.length=Math.min(RML.length,14);const x=$("rmLogBox");if(x)x.textContent=RML.join("\n");}
 ["pointerdown","touchstart","click"].forEach(ev=>window.addEventListener(ev,e=>{if($("rmLogBox")&&!e.target.closest("#sheet"))rmLog("👆 "+ev);},{capture:true,passive:true}));
 function rmTest(){rmMedia(true);openSheet(t("rmTestT"),B=>{B.append(bkBtn(noEmo(t("rmGrp")),remoteSheet));B.append(el("p","note",t("rmTestS")));const x=el("pre","cutPre");x.id="rmLogBox";x.style.maxHeight="320px";x.textContent=RML.join("\n")||"…";B.append(x);});}
 /* ريموتات نوع الموسيقى/الكاميرا: نشغل صوت صامت حتى الجهاز يرسل أزرارها للتطبيق */
@@ -1261,21 +1342,25 @@ function rmSilent(){const n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer)
 function rmMedia(on){const ms=navigator.mediaSession;if(!on){if(RM.au){RM.au.pause();RM.au=null;}return;}
   if(!ms||!ms.setActionHandler)return;if(!RM.au){RM.au=new Audio(rmSilent());RM.au.loop=true;}RM.au.play().catch(()=>{});
   try{ms.metadata=new MediaMetadata({title:"Noto"});}catch(_){}
-  const h=c=>()=>{rmLog("🎵 "+c);if(RM.learn){RM.learn(c);return;}const a=rmAct(c);if(cur==="read"){if(a==="stop"||c==="MS:play"){rmStop();return;}if(CARD()){rmAuto();if(a==="back")rmBack();else rmNext();}}};
+  const h=c=>()=>{rmLog("🎵 "+c);if(RM.learn){RM.learn(c);return;}if(cur!=="read")return;const a=rmFind(c,c)||(c==="MS:play"?"toggle":c==="MS:prev"?"back":"next");rmDo(a);};
   [["nexttrack","MS:next"],["previoustrack","MS:prev"],["play","MS:play"],["pause","MS:play"],["seekforward","MS:next"],["seekbackward","MS:prev"]].forEach(([k,c])=>{try{ms.setActionHandler(k,h(c));}catch(_){}});}
-const rmUsesMedia=()=>{const K=S.rmKeys||{};return /^MS:/.test(K.next||"")||/^MS:/.test(K.back||"")||/^MS:/.test(K.stop||"");};
-function rmLearn(){rmMedia(true);const ST=["next","back","stop"],IC2={next:"⏭",back:"🔁",stop:"⏯"},PR={next:"rmPressNext",back:"rmPressBack",stop:"rmPressStop"},LB={next:"rmNextL",back:"rmBackL",stop:"rmStopL"};
+const rmUsesMedia=()=>{const K=S.rmKeys||{};return Object.values(K).some(v=>/^MS:/.test(v||""));};
+function rmLearn(){rmMedia(true);const ST=RM_ACTS,IC2={next:"⏭",back:"⏮",up:"⏫",down:"⏬",play:"▶️",pause:"⏸"},PR={next:"rmPressNext",back:"rmPressBack",up:"rmPressUp",down:"rmPressDown",play:"rmPressPlay",pause:"rmPressPause"};
   let step="next",got={};const end=()=>{RM.learn=null;if(!rmUsesMedia())rmMedia(false);};
   const adv=()=>{const k=ST.indexOf(step);if(k<ST.length-1){step=ST[k+1];draw();}else fin();};
   const draw=()=>openSheet(t("rmLearnT"),B=>{
-    if(step==="done"){B.append(el("p","big",t("rmDone")));const c=el("div","rmMap");ST.forEach(a=>{const r=el("div","rmMr");r.append(el("span",null,t(LB[a])),el("b",null,got[a]?rmName(got[a]):t("rmDef")));c.append(r);});B.append(c);
+    if(step==="done"){B.append(el("p","big",t("rmDone")));const c=el("div","rmMap");ST.forEach(a=>{const r=el("div","rmMr");r.append(el("span",null,t(RM_LB[a])),el("b",null,got[a]?rmName(got[a]):t("rmDef")));c.append(r);});B.append(c);
       const ok=el("button","btn p w",t("done2"));ok.addEventListener("click",remoteSheet);B.append(ok);return;}
-    const box=el("div","rmBox");box.append(el("div","rmIc",IC2[step]),el("b",null,t(PR[step])),el("small",null,t("rmPressS")));B.append(box);
+    const box=el("div","rmBox");box.append(el("small",null,t("rmStep",AR(ST.indexOf(step)+1))),el("div","rmIc",IC2[step]),el("b",null,t(PR[step])),el("small",null,t("rmPressS")));B.append(box);
+    const hd=el("div","rmHeard");hd.append(el("small",null,t("rmHeard")));const hv=el("b",null,t("rmNone"));hv.id="rmHeard";hd.append(hv);B.append(hd);
     const sk=el("button","btn w",t(step==="next"?"rmCancel":"rmSkip"));sk.style.marginTop="10px";sk.addEventListener("click",()=>{if(step==="next"){end();remoteSheet();}else adv();});B.append(sk);
     B.append(el("p","note",t("rmNoKey")));});
-  const fin=()=>{S.rmKeys={next:got.next,back:got.back||null,stop:got.stop||null};if(S.rmHold==null)S.rmHold=true;save();step="done";end();if(rmUsesMedia())rmMedia(true);draw();};
-  RM.learn=c=>{if(step==="done")return;if(Object.values(got).includes(c)){if(step!=="next"){toast(t("rmSame"));adv();}return;}HAP();got[step]=c;adv();};
+  const fin=()=>{const K={};ST.forEach(a=>K[a]=got[a]||null);S.rmKeys=K;if(S.rmHold==null)S.rmHold=true;save();step="done";end();if(rmUsesMedia())rmMedia(true);draw();};
+  RM.learn=c=>{if(step==="done")return;const h=$("rmHeard");if(h)h.textContent=rmName(c);
+    const prev=ST.find(a=>got[a]===c);if(prev&&!(step==="pause"&&prev==="play")){toast(t("rmDup",noEmo(t(RM_LB[prev]))));return;}
+    if(RM.lw)return;HAP();got[step]=c;RM.lw=1;setTimeout(()=>{RM.lw=0;adv();},250);};
   draw();}
+const RM_LB={next:"rmNextL",back:"rmBackL",up:"rmUpL",down:"rmDownL",play:"rmPlayL",pause:"rmPauseL"};
 function rmName(c){if(!c)return "—";const ar={up:"↑",down:"↓",left:"←",right:"→"};const g=c.match(/^(SW|WH|MV):(\w+)$/);if(g)return t({SW:"sgSw",WH:"sgWh",MV:"sgMv"}[g[1]])+" "+ar[g[2]];if(c==="TAP")return t("sgTap");
   const m={"MS:next":"⏭","MS:prev":"⏮","MS:play":"⏯",Space:t("rmSpace"),Enter:"Enter",PageDown:"Page ↓",PageUp:"Page ↑",ArrowDown:"↓",ArrowUp:"↑",ArrowLeft:"←",ArrowRight:"→"};return m[c]||c.replace(/^Key/,"");}
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(R.playing&&!sf.rec)pause();savePos();}else if(R.playing)wakeOn();});
@@ -1548,7 +1633,8 @@ function readSheet(){subSheet(t(S.mode==="scroll"?"scroll":"card"),B=>{let g=grp
   g=grp(B,t("general"));const cdl=el("div");cdl.style.margin="6px 0";cdl.append(el("b",null,t("cdRow")));g.append(cdl);
   chips(g,[[0,"none"],[3,"3"],[5,"5"],[10,"10"]].map(([v,n])=>({t:v?AR(v):t(n),on:(S.cd?S.cdN:0)===v,fn:()=>{S.cdN=v;S.cd=v>0;save();readSheet();}})));
 });}
-function moreSheet(){subSheet(t("moreT"),B=>{let g;
+function moreSheet(){subSheet(t("moreT"),B=>{let g=grp(B);
+  swRow(g,t("autoPlanR"),t("autoPlanS"),!!S.autoPlan,v=>{S.autoPlan=v;save();});
   if(S.mode!=="scroll"){g=grp(B,t("card"));
     swRow(g,t("spdRow"),t("spdRowS"),S.speedo,v=>{S.speedo=v;save();if(!v&&!S.voice)vfStop();else if(R.playing)vfStart();moreSheet();});
     swRow(g,t("vfRow"),t("vfRowS"),S.voice,v=>{if(!!S.voice!==v)vfToggle();moreSheet();});
@@ -1578,9 +1664,9 @@ function aiSheet(){subSheet(t("aiT"),B=>{
     b.addEventListener("click",()=>{if(has){delete KEYS[id];N.set("keys",KEYS);aiSheet();}else connectSheet(id);});r.append(lg,tx,b);g.append(r);});
   {const av=Object.keys(PROV).filter(isDirect);if(av.length>1){const wa=el("div");wa.style.marginTop="12px";wa.append(el("b",null,t("aiWhich")));g.append(wa);chips(g,av.map(id=>({t:PROV[id].name,on:aiPick()===id,fn:()=>{S.ai=id;save();aiSheet();}})));}}
 });}
-function remoteSheet(){subSheet(noEmo(t("rmGrp")),B=>{const K=S.rmKeys||{};
+function remoteSheet(){subSheet(noEmo(t("rmGrp")),B=>{rmMig();const K=S.rmKeys||{};
   const mh=el("div","card");mh.append(el("b",null,t("rmMultiT")));const mp=el("p","note",t("rmMulti"));mp.style.whiteSpace="pre-line";mh.append(mp);B.append(mh);
-  const c=el("div","rmMap");[["next","rmNextL"],["back","rmBackL"],["stop","rmStopL"]].forEach(([a,l])=>{const r=el("div","rmMr");r.append(el("span",null,t(l)),el("b",null,K[a]?rmName(K[a]):t("rmDef")));c.append(r);});B.append(c);
+  rmMig();const c=el("div","rmMap");RM_ACTS.forEach(a=>{const r=el("div","rmMr");r.append(el("span",null,t(RM_LB[a])),el("b",null,K[a]?rmName(K[a]):t("rmDef")));c.append(r);});B.append(c);
   const lb=el("button","btn p w",t(S.rmKeys?"rmRelearn":"rmLearnB"));lb.addEventListener("click",rmLearn);B.append(lb);
   const tb=el("button","btn w",t("rmTestB"));tb.style.marginTop="8px";tb.addEventListener("click",rmTest);B.append(tb);
   if(S.rmKeys){const r=el("button","btn w",t("rmReset"));r.style.marginTop="8px";r.addEventListener("click",()=>{S.rmKeys=null;save();rmMedia(false);remoteSheet();});B.append(r);}
