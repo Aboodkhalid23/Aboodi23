@@ -1,5 +1,5 @@
 // مدرّبي: منطق التطبيق
-import { EX, REST_DAY, DAY_NAMES, DAY_IMG, PROGRAMS, VID, CLIP, SUPP2, A3D, FD, IBS, SUPPS, SCHEDULE, TIPS, INFO, EASY, SUPP_LIB, BAN as BAN0, BAN2, BAN_WORDS, IBS_BAN, IBS_GOOD } from './data.js';
+import { EX, REST_DAY, DAY_NAMES, DAY_IMG, PROGRAMS, BODYMAP, VID, CLIP, SUPP2, A3D, FD, IBS, SUPPS, SCHEDULE, TIPS, INFO, EASY, SUPP_LIB, BAN as BAN0, BAN2, BAN_WORDS, IBS_BAN, IBS_GOOD } from './data.js';
 import { BODY } from './bodymap.js';
 import { FOODS, RECIPES, CATS, GEN, DRINKS, MEAS, SECTIONS } from './food2.js';
 
@@ -63,11 +63,14 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 
 /* ================= الكورس: 3 أيام تنعاد (صدر+ترايسبس، ظهر+بايسبس، أكتاف+رجل) وبعدها راحة، لمدة شهرين ================= */
 const MDAYS = 56, CYC = ['A', 'B', 'C', 'R'];
-const dayType = i => CYC[i % 4];
+const dayType = i => { const c = (PROGRAMS.find(p => p.id === (S.month && S.month.pid)) || {}).cyc || CYC; return c[i % c.length]; };
+const DN = t => t === 'R' ? 'راحة' : ((PROGRAMS.find(p => p.id === (S.month && S.month.pid)) || {}).dn || {})[t] || DAY_NAMES[t] || t;
+const DIMG = t => t === 'R' ? 'img/ex3d/child.jpg' : thumb(((S.month.plan[t] || [])[0] || {}).id || 'bbbench');
+const DKEYS = () => Object.keys(S.month.plan);
 const progOf = id => PROGRAMS.find(p => p.id === id) || PROGRAMS[0];
 function buildProg(pid, n, ev) {
   const T = progOf(pid), plan = {}, prevTop = id => (S.month && S.month.plan && Object.values(S.month.plan).flat().find(x => x.id === id) || {}).r?.[1];
-  for (const d of ['A', 'B', 'C']) {
+  for (const d of Object.keys(T.days)) {
     plan[d] = T.days[d].map(([id, s0, r0, r1]) => {
       const e = EX[id]; let s = s0;
       if (ev) { if (ev.weak.some(m => e.m.includes(m))) s += 1; if (ev.feel === 'easy' && e.c) s += 1; if (ev.feel === 'hard') s -= 1; }
@@ -152,8 +155,8 @@ function vHome() {
   const eaten = (S.eaten || {})[today()] || {};
   const work = !started ? `<div class="tw start"><small>${P.ic} ${P.n}</small><h2>جاهز تبدي الكورس؟</h2><p class="sm mut">اضغط أول ما تبدي أول تمرين. بعدها التطبيق يبدّل تمرينك لحاله كل يوم.</p><button class="gbtn" data-startc>💪 بديت الكورس اليوم</button></div>`
     : t === null ? `<div class="tw"><small>${P.n}</small><h2>خلصت الكورس 🎉</h2><button class="gbtn" data-eval>قيّم واختار الكورس الجاي</button></div>`
-    : t === 'R' ? `<div class="tw rest"><small>اليوم ${c + 1} من ${MDAYS} • ${P.n}</small><h2>😴 اليوم راحة</h2><p class="sm mut">العضل يكبر وقت الراحة. امشي 30 دقيقة، وباچر ${DAY_NAMES[dayType(c + 1)]}.</p><button class="obtn" data-day="${c}">إطالات خفيفة 10 دقايق</button></div>`
-    : `<div class="tw"><img src="img/ex3d/${DAY_IMG[t]}.jpg" alt=""><div class="twb"><small>تمرينك اليوم • يوم ${c + 1} من ${MDAYS}</small><h2>${DAY_NAMES[t]}</h2><div class="mchips">${[...new Set(M.plan[t].map(x => GRP(x.id)))].map(g => `<i>${MUSN(g)} ${M.plan[t].filter(x => GRP(x.id) === g).length}</i>`).join('')}</div><span class="xs mut num">${M.plan[t].length} تمارين • تقريباً ${M.plan[t].reduce((a, x) => a + x.s, 0) * 2 + 10} دقيقة</span>
+    : t === 'R' ? `<div class="tw rest"><small>اليوم ${c + 1} من ${MDAYS} • ${P.n}</small><h2>😴 اليوم راحة</h2><p class="sm mut">العضل يكبر وقت الراحة. امشي 30 دقيقة، وباچر ${DN(dayType(c + 1))}.</p><button class="obtn" data-day="${c}">إطالات خفيفة 10 دقايق</button></div>`
+    : `<div class="tw"><img src="${DIMG(t)}" alt=""><div class="twb"><small>تمرينك اليوم • يوم ${c + 1} من ${MDAYS}</small><h2>${DN(t)}</h2><div class="mchips">${[...new Set(M.plan[t].map(x => GRP(x.id)))].map(g => `<i>${MUSN(g)} ${M.plan[t].filter(x => GRP(x.id) === g).length}</i>`).join('')}</div><span class="xs mut num">${M.plan[t].length} تمارين • تقريباً ${M.plan[t].reduce((a, x) => a + x.s, 0) * 2 + 10} دقيقة</span>
       ${doneToday ? '<span class="done">✓ خلصته اليوم، عاشت إيدك</span>' : `<div class="row" style="gap:8px"><button class="gbtn" data-start="${c}">ابدأ التمرين</button><button class="obtn" data-pday="${t}">التمارين</button></div>`}</div></div>`;
   return `<div class="hbar"><button class="ib" data-settings aria-label="الإعدادات">${I.gear}</button><img class="wlogo d" src="img/logo-wide.webp" alt="NEXFIT"><img class="wlogo l" src="img/logo-wide-l.webp" alt="NEXFIT"><span class="coin">🔥<b class="num">${streak()}</b></span></div>
   <p class="hdate">${WD[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()]}</p>
@@ -170,41 +173,43 @@ const MUS = [['chest', 'الصدر', 'bbbench'], ['back', 'الظهر', 'pullup'
 const MGROUP = id => { const m = (EX[id] || {}).m ? EX[id].m[0] : ''; return ['quads', 'hamstrings', 'glutes', 'calves'].includes(m) ? 'legs' : m === 'lowerback' ? 'back' : m; };
 const GOF = m => ['quads', 'hamstrings', 'glutes', 'calves'].includes(m) ? 'legs' : m === 'lowerback' ? 'back' : m === 'traps' ? 'shoulders' : m;
 const exList = g => Object.keys(EX).filter(id => EX[id].m && !REST_DAY.includes(id) && EX[id].m.some(m => GOF(m) === g));
-function planOf(id) { for (const d of ['A', 'B', 'C']) { const x = (S.month.plan[d] || []).find(z => z.id === id); if (x) return x; } return null; }
+function planOf(id) { for (const d of DKEYS()) { const x = (S.month.plan[d] || []).find(z => z.id === id); if (x) return x; } return null; }
 const DMUS = { A: ['chest', 'triceps'], B: ['back', 'biceps'], C: ['shoulders', 'legs'] };
 const GRP = id => GOF(EX[id].m[0]);
-function weekSets() { const c = {}; for (const d of ['A', 'B', 'C']) for (const x of S.month.plan[d]) { const g = GRP(x.id); c[g] = (c[g] || 0) + x.s; } for (const g in c) c[g] = Math.round(c[g] * 7 / 4); return c; }
+function weekSets() { const c = {}, cyc = (progOf(S.month.pid).cyc || CYC), per = {}; cyc.forEach(t => { if (t !== 'R') per[t] = (per[t] || 0) + 1; }); for (const d of DKEYS()) for (const x of S.month.plan[d]) { const g = GRP(x.id); c[g] = (c[g] || 0) + x.s * (per[d] || 1); } for (const g in c) c[g] = Math.round(c[g] * 7 / cyc.length); return c; }
 function balanceCard() {
   const c = weekSets(), L = [['chest', 'الصدر'], ['back', 'الظهر'], ['legs', 'الرجل'], ['shoulders', 'الأكتاف'], ['biceps', 'البايسبس'], ['triceps', 'الترايسبس']];
   return `<details class="card bal"><summary><b>⚖️ معادلة الكورس</b><span class="xs mut"> شكد تشتغل كل عضلة بالأسبوع</span></summary>
   <p class="xs mut" style="margin:8px 0">الدراسات تگول العضلة تكبر بـ<b>10-20 سِت بالأسبوع</b>. العضلة الكبيرة تاخذ 4 تمارين باليوم، والصغيرة 3، حتى الكل يكبر سوة.</p>
   ${L.map(([g, n]) => { const v = c[g] || 0; return `<div class="balr"><span>${n}</span><div class="bb"><i style="width:${Math.min(100, v / 24 * 100)}%"></i><em style="right:${10 / 24 * 100}%"></em><em style="right:${20 / 24 * 100}%"></em></div><b class="num" data-count="${v}">${v}</b></div>`; }).join('')}
-  <p class="xs mut" style="margin-top:6px">الخطين = المنطقة الذهبية (10-20 سِت)</p></details>`;
+  <p class="xs mut" style="margin-top:6px">الخطين = المنطقة الذهبية (10-20 سِت)</p>
+  <p class="xs mut" style="margin:10px 0 4px">العضلات الأغمق = تشتغل أكثر بالأسبوع:</p>${(() => { const o = {}; for (const [k, g] of Object.entries(BGRP)) { const v = c[g] || 0; if (v) o[k] = Math.min(1, v / 20); } return bodySVG(o, false, 170); })()}</details>`;
 }
 const MUSN = g => (MUS.find(m => m[0] === g) || [, g])[1];
 function vCourse() {
   const c = curDay(), M = S.month, P = progOf(M.pid), doneN = Object.keys(M.done).length, t = c < MDAYS ? dayType(c) : null;
   const pct = Math.round(doneN / MDAYS * 100), C2 = 2 * Math.PI * 34;
-  const next = Array.from({ length: 8 }, (_, k) => c + k).filter(i => i < MDAYS).map(i => { const ty = dayType(i); return `<button class="cd ${i === c ? 'now' : ''} ${ty === 'R' ? 'rest' : ''}" data-day="${i}"><span class="xs num">يوم ${i + 1}</span><b>${ty === 'R' ? '😴' : ty === 'A' ? '🛡️' : ty === 'B' ? '🔻' : '🦵'}</b><small>${ty === 'R' ? 'راحة' : DAY_NAMES[ty]}</small></button>`; }).join('');
+  const next = Array.from({ length: 8 }, (_, k) => c + k).filter(i => i < MDAYS).map(i => { const ty = dayType(i); return `<button class="cd ${i === c ? 'now' : ''} ${ty === 'R' ? 'rest' : ''}" data-day="${i}"><span class="xs num">يوم ${i + 1}</span><b>${ty === 'R' ? '😴' : ty === 'A' ? '🛡️' : ty === 'B' ? '🔻' : '🦵'}</b><small>${ty === 'R' ? 'راحة' : DN(ty)}</small></button>`; }).join('');
   return `${head('الكورس')}
   <div class="pcard2"><div class="row" style="gap:14px;align-items:center"><div class="pring"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" stroke="rgba(255,255,255,.08)" stroke-width="8" fill="none"/><circle cx="40" cy="40" r="34" stroke="url(#pg)" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="${C2}" stroke-dashoffset="${C2 * (1 - doneN / MDAYS)}" transform="rotate(-90 40 40)"/><defs><linearGradient id="pg"><stop offset="0" stop-color="#ffc145"/><stop offset="1" stop-color="#ff8a00"/></linearGradient></defs></svg><b class="num" data-count="${pct}" data-suf="%">${pct}%</b></div>
    <div class="grow"><small>كورسك هسه • ${M.started ? 'اليوم ' + AR(Math.min(c + 1, MDAYS)) + ' من ' + MDAYS : 'ما بديت بعد'}</small><h2>${P.ic} ${P.n}</h2><p class="xs mut">${P.goal}</p></div></div>
    ${!M.started ? `<button class="gbtn" data-startc>💪 بديت الكورس اليوم</button>` : `<div class="shift"><button data-cshift="-1">‹ رجّع يوم</button><span class="xs mut">إذا فوّتت يوم أو سبقت</span><button data-cshift="1">قدّم يوم ›</button></div>`}
    ${t === null ? `<div class="donebox"><h3>خلصت الكورس 🎉</h3><p class="sm mut">قيّم نفسك، وبعدها اختار الكورس الجاي.</p><button class="gbtn" data-eval>قيّم واختار الكورس الجاي</button></div>`
-   : `<div class="today"><div class="grow"><small>تمرين اليوم</small><h3>${t === 'R' ? 'راحة ومشي 30 دقيقة' : DAY_NAMES[t]}</h3>${t !== 'R' ? `<span class="xs mut num">${S.month.plan[t].length} تمارين • تقريباً ${S.month.plan[t].reduce((a, x) => a + x.s, 0) * 2 + 10} دقيقة</span>` : ''}</div><button class="gbtn" data-${t === 'R' ? 'day' : 'start'}="${c}">${t === 'R' ? 'شوف' : 'ابدأ'}</button></div>`}
+   : `<div class="today"><div class="grow"><small>تمرين اليوم</small><h3>${t === 'R' ? 'راحة ومشي 30 دقيقة' : DN(t)}</h3>${t !== 'R' ? `<span class="xs mut num">${S.month.plan[t].length} تمارين • تقريباً ${S.month.plan[t].reduce((a, x) => a + x.s, 0) * 2 + 10} دقيقة</span>` : ''}</div><button class="gbtn" data-${t === 'R' ? 'day' : 'start'}="${c}">${t === 'R' ? 'شوف' : 'ابدأ'}</button></div>`}
   </div>
   ${t === null ? '' : `<div class="sec-h"><h2>الأيام الجاية</h2></div><div class="hs cdays">${next}</div>`}
   <div class="sec-h"><h2>أيام الكورس</h2><span class="xs mut">تنعاد لحد ما يخلص</span></div>
-  <div class="col">${['A', 'B', 'C'].map((d, k) => `<button class="dayc" data-pday="${d}"><img src="img/ex3d/${DAY_IMG[d]}.jpg" alt=""><div class="grow"><small>اليوم ${['الأول', 'الثاني', 'الثالث'][k]}</small><h3>${DAY_NAMES[d]}</h3><div class="mchips">${[...new Set(S.month.plan[d].map(x => GRP(x.id)))].map(g => `<i class="num">${MUSN(g)} ${S.month.plan[d].filter(x => GRP(x.id) === g).length}</i>`).join('')}</div></div>${I.chev}</button>`).join('')}
-   <div class="dayc rest"><span class="big">😴</span><div class="grow"><small>اليوم الرابع</small><h3>راحة</h3><p class="xs mut">العضل يكبر وقت الراحة. امشي 30 دقيقة وسوّي إطالات خفيفة.</p></div></div></div>
+  <div class="col">${DKEYS().map((d, k) => `<button class="dayc" data-pday="${d}"><img src="${DIMG(d)}" alt=""><div class="grow"><small>اليوم ${['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'][k]}</small><h3>${DN(d)}</h3><div class="mchips">${[...new Set(S.month.plan[d].map(x => GRP(x.id)))].map(g => `<i class="num">${MUSN(g)} ${S.month.plan[d].filter(x => GRP(x.id) === g).length}</i>`).join('')}</div></div>${I.chev}</button>`).join('')}
+   <div class="dayc rest"><span class="big">😴</span><div class="grow"><small>${(progOf(S.month.pid).cyc || CYC).filter(x => x === 'R').length} أيام بالدورة</small><h3>راحة</h3><p class="xs mut">العضل يكبر وقت الراحة. امشي 30 دقيقة وسوّي إطالات خفيفة.</p></div></div></div>
   ${balanceCard()}
   <button class="obtn wide2" data-pick>🔁 غيّر الكورس</button>
-  <div class="sec-h"><h2>مكتبة التمارين</h2><span class="xs mut">كل التمارين حسب العضلة</span></div>
-  <div class="mgrid3">${MUS.map(([g, n, img]) => `<button class="mus" data-mus="${g}"><img src="img/ex3d/${img}.jpg" alt="" loading="lazy"><div><b>${n}</b><small class="num">${exList(g).length} تمرين</small></div></button>`).join('')}</div>`;
+  <div class="sec-h"><h2>مكتبة التمارين</h2><span class="xs mut">اضغط على العضلة بالرسم</span></div>
+  <div class="card">${bodySVG({}, true, 250)}</div>
+  <div class="mgrid3">${MUS.map(([g, n, img]) => `<button class="mus" data-mus="${g}"><img src="${thumb(img)}" alt="" loading="lazy"><div><b>${n}</b><small class="num">${exList(g).length} تمرين</small></div></button>`).join('')}</div>`;
 }
 function openPlanDay(d) {
   const L = S.month.plan[d];
-  show(`<div class="row"><button class="ib" data-close aria-label="رجوع">${I.back}</button><div class="grow"><p class="xs mut">${progOf(S.month.pid).n}</p><h2>${DAY_NAMES[d]}</h2></div></div>
+  show(`<div class="row"><button class="ib" data-close aria-label="رجوع">${I.back}</button><div class="grow"><p class="xs mut">${progOf(S.month.pid).n}</p><h2>${DN(d)}</h2></div></div>
   <div class="card"><p class="sm">🔥 <b>قبل:</b> 5 دقايق إحماء، وأول تمرين سِت خفيف بنص الوزن.<br>⏱️ <b>الراحة:</b> دقيقة ونص بالتمارين الكبيرة، ودقيقة بالصغيرة.<br>📈 <b>تتطور شلون؟</b> لما تخلّص كل السِتات بأعلى عدّة، زيد الوزن شوية الجلسة الجاية.</p></div>
   ${[...new Set(L.map(x => GRP(x.id)))].map(g => { const G = L.filter(x => GRP(x.id) === g); return `<div class="sec-h"><h2>${MUSN(g)}</h2><span class="xs mut num">${G.length} تمارين • ${G.reduce((a, x) => a + x.s, 0)} سِت</span></div>
   <div class="col">${G.map(x => `<button class="exrow" data-ex="${x.id}"><img src="${thumb(x.id)}" alt="" loading="lazy"><div class="grow"><h3><span class="num" style="color:var(--g)">${L.indexOf(x) + 1}.</span> ${EX[x.id].n}</h3><p class="sm num" style="color:var(--g)">${x.s} سِتات • كل سِت ${x.r[0] === x.r[1] ? x.r[0] : x.r[0] + ' إلى ' + x.r[1]} ${EX[x.id].sec ? 'ثانية' : 'عدّة'}</p><p class="xs mut">${MNAME[EX[x.id].m[0]] || ''}${x.w ? ' • ابدي بـ ' + x.w + ' كغم' : ''}</p></div><span class="k">${I.play}</span></button>`).join('')}</div>`; }).join('')}`, true);
@@ -213,13 +218,13 @@ function openPick(rec) {
   const cur = S.month.pid, done = Object.keys(S.month.done).length;
   show(`<div class="row"><button class="ib" data-close aria-label="رجوع">${I.back}</button><div class="grow"><h2>اختار الكورس</h2><p class="xs mut">كل كورس شهرين، 3 أيام تمرين ويوم راحة وتنعاد</p></div></div>
   ${done && done < MDAYS ? `<div class="warm">⚠️ إذا غيّرت هسه يبدي الكورس الجديد من اليوم الأول. الأحسن تكمّل كورسك (${done} من ${MDAYS}).</div>` : ''}
-  <div class="col">${PROGRAMS.map(P => `<button class="prog ${P.id === cur ? 'cur' : ''}" data-progv="${P.id}"><img src="img/ex3d/${P.img}.jpg" alt=""><div class="grow"><div class="row" style="gap:6px;flex-wrap:wrap">${P.id === cur ? '<span class="pill g">كورسك هسه</span>' : ''}${rec === P.id ? '<span class="pill g">⭐ ننصحك بيه</span>' : ''}</div><h3>${P.ic} ${P.n}</h3><p class="xs">${P.goal}</p><p class="xs mut">${P.who}</p></div>${I.chev}</button>`).join('')}</div>`, true);
+  <div class="col">${PROGRAMS.map(P => `<button class="prog ${P.id === cur ? 'cur' : ''}" data-progv="${P.id}"><img src="${thumb(P.img)}" alt=""><div class="grow"><div class="row" style="gap:6px;flex-wrap:wrap">${P.id === cur ? '<span class="pill g">كورسك هسه</span>' : ''}${rec === P.id ? '<span class="pill g">⭐ ننصحك بيه</span>' : ''}</div><h3>${P.ic} ${P.n}</h3><p class="xs">${P.goal}</p><p class="xs mut">${P.who}</p></div>${I.chev}</button>`).join('')}</div>`, true);
 }
 function openProg(pid) {
   const P = progOf(pid);
   show(`<div class="row"><button class="ib" data-back aria-label="رجوع">${I.back}</button><div class="grow"><h2>${P.ic} ${P.n}</h2></div></div>
-  <div class="card"><p class="sm">${P.goal}</p><p class="xs mut">${P.who} • شهرين • 3 أيام وراحة</p></div>
-  ${['A', 'B', 'C'].map(d => `<div class="card"><h3>${DAY_NAMES[d]}</h3>${P.days[d].map(([id, sN, a, b]) => `<div class="row between sm" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${EX[id].n}</span><span class="num mut">${sN} × ${a}-${b}</span></div>`).join('')}</div>`).join('')}
+  <div class="card"><p class="sm">${P.goal}</p><p class="xs mut">${P.who} • شهرين • ${(P.cyc || CYC).filter(x => x !== 'R').length} أيام تمرين بالدورة</p></div>
+  ${Object.keys(P.days).map(d => `<div class="card"><h3>${(P.dn || {})[d] || DAY_NAMES[d]}</h3>${P.days[d].map(([id, sN, a, b]) => `<div class="row between sm" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${EX[id].n}</span><span class="num mut">${sN} × ${a}-${b}</span></div>`).join('')}</div>`).join('')}
   <button class="gbtn" style="width:100%" data-setprog="${P.id}">ابدأ هذا الكورس</button>`, true);
 }
 function setProg(pid) { const last = S.evals.length ? S.evals[S.evals.length - 1] : null, fin = curDay() >= MDAYS; S.month = buildProg(pid, (S.month.n || 1) + (fin || Object.keys(S.month.done).length ? 1 : 0), fin ? last : null); startCourse(); save(); closeScreen(); location.hash = '#course'; toast('بدا ' + progOf(pid).n + ' 💪'); }
@@ -243,8 +248,8 @@ const WARM = ['دقيقتين مشي سريع أو دراجة لحد ما تعر
 function openDay(i) {
   if (i >= MDAYS) { openEval(); return; }
   const t = dayType(i), it = dayItems(i);
-  show(`<div class="row"><button class="ib" data-close aria-label="رجوع">${I.back}</button><div class="grow"><p class="xs mut">اليوم ${AR(i + 1)} من ${MDAYS} • ${progOf(S.month.pid).n}</p><h2>${DAY_NAMES[t]}</h2></div></div>
-  <div class="month" style="min-height:200px"><img src="img/ex3d/${t === 'R' ? 'child' : DAY_IMG[t]}.jpg" alt=""><h1>${DAY_NAMES[t]}</h1><p class="sm mut">${t === 'R' ? 'مشي 30 دقيقة، وهاي التمارين 10 دقايق قبل النوم.' : 'إحماء: 5 دقايق مشي سريع أو دراجة، وأول تمرين سِت خفيف بنص الوزن.'}</p></div>
+  show(`<div class="row"><button class="ib" data-close aria-label="رجوع">${I.back}</button><div class="grow"><p class="xs mut">اليوم ${AR(i + 1)} من ${MDAYS} • ${progOf(S.month.pid).n}</p><h2>${DN(t)}</h2></div></div>
+  <div class="month" style="min-height:200px"><img src="${DIMG(t)}" alt=""><h1>${DN(t)}</h1><p class="sm mut">${t === 'R' ? 'مشي 30 دقيقة، وهاي التمارين 10 دقايق قبل النوم.' : 'إحماء: 5 دقايق مشي سريع أو دراجة، وأول تمرين سِت خفيف بنص الوزن.'}</p></div>
   ${t !== 'R' ? `<details class="card warmc"><summary><b>🔥 إحماء المفاصل (5 دقايق)</b><span class="xs mut"> يحمي الكتف والركبة والرسغ</span></summary><div class="steps sm">${WARM.map(w => `<p>${w}</p>`).join('')}</div></details>` : ''}
   ${isDeload(i) ? '<div class="warm">🌿 <b>أسبوع تخفيف:</b> سِت أقل وأوزان أخف 15٪. هذا مو كسل: العضل يكبر وقت الراحة، والمدربين الكبار يسوّوه كل 6-8 أسابيع.</div>' : ''}
   <div class="col">${it.map((x, k) => `<button class="exrow" data-ex="${x.id}"><img src="${thumb(x.id)}" alt="" loading="lazy"><div class="grow"><h3>${EX[x.id].n}${EX[x.id].star ? ' ⭐' : ''}</h3><p class="sm num" style="color:var(--g)">${AR(setsAt(x, i))} × ${rng(x.r)} ${EX[x.id].sec ? 'ثانية' : ''}</p><p class="xs mut">${x.w ? 'ابدي بـ ' + AR(x.w) + ' كغم' : 'بدون وزن'}</p></div><span class="k num">${AR(k + 1)}</span></button>`).join('')}</div>
@@ -267,12 +272,22 @@ async function mountAnim(canvas, id, phEl) {
 }
 function killAnims() { anims.forEach(a => { try { a.dispose(); } catch (e) {} }); anims = []; }
 
+
+/* ================= رسم الجسم بالعضلات (أمام وخلف) ================= */
+const BMAP = { chest: ['chest'], back: ['upper_back'], shoulders: ['front_deltoids', 'back_deltoids'], traps: ['trapezius'], biceps: ['biceps'], triceps: ['triceps'], forearms: ['forearm'], abs: ['abs'], obliques: ['obliques'], quads: ['quadriceps'], hamstrings: ['hamstring'], glutes: ['gluteal'], calves: ['calves', 'left_soleus', 'right_soleus'], lowerback: ['lower_back'], hipflex: ['abductors'] };
+const BGRP = { chest: 'chest', upper_back: 'back', lower_back: 'back', front_deltoids: 'shoulders', back_deltoids: 'shoulders', trapezius: 'shoulders', biceps: 'biceps', triceps: 'triceps', forearm: 'forearms', abs: 'abs', obliques: 'abs', quadriceps: 'legs', hamstring: 'legs', gluteal: 'legs', calves: 'legs', left_soleus: 'legs', right_soleus: 'legs', adductor: 'legs', abductors: 'legs' };
+// lv: {bodyKey: شدة من 0 لـ 1}. click: إذا تريد الضغط على العضلة يفتح تماريناها
+function bodySVG(lv, click, h = 230) {
+  const side = (k, vb, t) => `<div class="bside"><svg viewBox="${vb}" style="height:${h}px">${BODYMAP[k].map(([m, P]) => { const v = lv[m] || 0, base = ['head', 'neck', 'knees'].includes(m); return P.map(pt => `<polygon points="${pt}" class="${base ? 'bb0' : v ? 'bon' : 'bm'}" ${v ? `style="opacity:${(.35 + .65 * v).toFixed(2)}"` : ''} ${click && BGRP[m] ? `data-mus="${BGRP[m]}"` : ''}/>`).join(''); }).join('')}</svg><small>${t}</small></div>`;
+  return `<div class="bodym ${click ? 'clk' : ''}">${side('f', '0 0 1000 1960', 'الأمام')}${side('b', '0 0 1000 2200', 'الخلف')}</div>`;
+}
+const lvOf = (prim, sec) => { const o = {}; (sec || []).forEach(m => (BMAP[m] || []).forEach(k => o[k] = .45)); (prim || []).forEach(m => (BMAP[m] || []).forEach(k => o[k] = 1)); return o; };
 /* ================= شرح التمرين ================= */
 const MNAME = { chest: 'الصدر', back: 'الظهر', shoulders: 'الكتف', traps: 'الترابيس', biceps: 'البايسبس', triceps: 'الترايسبس', forearms: 'الساعد', abs: 'البطن', obliques: 'الخواصر', quads: 'الفخذ الأمامي', hamstrings: 'الفخذ الخلفي', glutes: 'المؤخرة', calves: 'السمانة', lowerback: 'أسفل الظهر', hipflex: 'الورك' };
 const vframe = (id, cls = 'vid') => `<div class="${cls}"><iframe src="https://www.youtube-nocookie.com/embed/${VID[id]}?autoplay=1&mute=1&loop=1&playlist=${VID[id]}&playsinline=1&rel=0&modestbranding=1" title="فيديو الحركة" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`;
 const HAS = new Set(CLIP), H3 = new Set(A3D);
 const a3dEl = (id, cls = 'a3d') => `<div class="${cls}"><img src="img/anim3d/${id}.webp" alt=""><span class="tag3">🎯 ${MNAME[EX[id].m[0]] || ''}</span></div>`;
-const thumb = id => H3.has(id) ? `img/anim3d/${id}-s.webp` : HAS.has(id) ? `img/clip/${id}-0.webp` : `img/ex3d/${id}.jpg`;
+const thumb = id => H3.has(id) ? `img/anim3d/${id}-s.webp` : HAS.has(id) ? `img/clip/${id}-0.webp` : `${thumb(id)}`;
 const clipEl = (id, cls = 'clip') => `<div class="${cls} ${S.slowClip === false ? '' : 'slow'}" data-cliptap><img class="bg" src="img/clip/${id}-0.webp" alt="" aria-hidden="true"><img class="f" src="img/clip/${id}-0.webp" alt=""><img class="f b" src="img/clip/${id}-1.webp" alt=""><span class="cprog"><i></i></span><button class="cspd" data-cspd aria-label="السرعة">${S.slowClip === false ? '🐇 عادي' : '🐢 بطيء'}</button><span class="cph"><i></i><span class="lb"><b class="p0">البداية</b><b class="p1">النهاية</b></span></span><span class="off">✓ يشتغل بدون نت</span></div>`;
 function prCard(id) {
   const L = ((S.log || {})[id] || []), b = S.best[id]; if (!L.length && !b) return '';
@@ -284,11 +299,12 @@ function exInfo(id) {
   const e = EX[id];
   return `${H3.has(id) ? `<div id="mediaBox">${a3dEl(id)}</div>${HAS.has(id) ? `<div class="mswitch"><button class="on" data-mview="${id}:3d">🧍 رسم ثلاثي الأبعاد</button><button data-mview="${id}:real">📷 شخص حقيقي</button></div>` : ''}` : HAS.has(id) ? clipEl(id) : VID[id] ? vframe(id) : `<div class="anim"><canvas id="ac"></canvas><span class="ph"><i></i><span id="aph">استعد</span></span></div>`}
   <div><p class="xs mut">اسمه بالجيم: ${e.gym}</p><h1>${e.n}${e.star ? ' ⭐' : ''}</h1><div class="mchips" style="margin-top:8px">${e.m.map((m, i) => `<i style="${i ? '' : 'background:var(--grad);color:#1a1000;font-weight:800'}">${i ? '' : '🎯 '}${MNAME[m] || m}</i>`).join('')}</div></div>
+  <div class="card"><h3>💪 العضلات الي تشتغل</h3>${bodySVG(lvOf([e.m[0]], e.m.slice(1)), false, 200)}<p class="xs mut" style="text-align:center"><span class="dotp"></span> العضلة الأساسية &nbsp; <span class="dots"></span> عضلات تساعد</p></div>
   ${HAS.has(id) && VID[id] ? `<button class="ytbtn" data-ytv="${id}">▶ شوف فيديو كامل من يوتيوب <small>(يحتاج نت)</small></button>` : ''}
   ${prCard(id)}
   <div class="card"><h3>شلون تسويه</h3><div class="steps sm">${e.st.map(s => `<p>${s}</p>`).join('')}</div></div>
   ${e.bad.length ? `<div class="card"><h3>لا تسوي هيچ</h3><div class="bad sm col">${e.bad.map(s => `<p>${s}</p>`).join('')}</div></div>` : ''}
-  ${EASY[id] && EX[EASY[id][0]] ? `<button class="easy" data-ex="${EASY[id][0]}"><img src="img/ex3d/${EASY[id][0]}.jpg" alt=""><div class="grow"><span class="xs" style="color:#34c759">صعبة عليك؟ جرّب الأسهل</span><b>${EX[EASY[id][0]].n}</b><span class="xs mut">نفس العضلة • ${EASY[id][1]}</span></div>${I.chev}</button>` : ''}
+  ${EASY[id] && EX[EASY[id][0]] ? `<button class="easy" data-ex="${EASY[id][0]}"><img src="${thumb(EASY[id][0])}" alt=""><div class="grow"><span class="xs" style="color:#34c759">صعبة عليك؟ جرّب الأسهل</span><b>${EX[EASY[id][0]].n}</b><span class="xs mut">نفس العضلة • ${EASY[id][1]}</span></div>${I.chev}</button>` : ''}
   ${TIPS[id] ? `<div class="lvl"><div><span class="pill g">للمبتدئ</span><p class="sm">${TIPS[id][0]}</p></div><div><span class="pill" style="color:var(--gold)">للمحترف</span><p class="sm">${TIPS[id][1]}</p></div></div>` : ''}
   ${e.sec ? '' : `<div class="card"><p class="sm"><b>الوزن الصح:</b> تخلّص العدّات وتحس تگدر تسوي 2 بعد بس. إذا كلش سهل زيد، وإذا الحركة خربت نقّص.</p></div>`}
   ${e.yt ? `<button class="video" data-yt="${e.yt}"><img src="https://i.ytimg.com/vi/${e.yt}/hqdefault.jpg" alt=""><span class="play"><span>${I.play}</span></span><span class="cap">شرح بالعربي من مدرّب (بيه صوت)</span></button>` : ''}`;
@@ -357,7 +373,7 @@ function openEval() {
   <div class="card"><p class="sm">جاوب بصراحة. من أجوبتك أنصحك بالكورس الجاي وأظبط الأوزان والعدّات.</p></div>
   <div class="card"><h3>وزنك هسه</h3><label class="f">بالكيلو<input class="field" id="evW" inputmode="decimal" value="${curW()}"></label></div>
   <div class="card"><h3>أثقل وزن شلته بكل تمرين</h3><p class="xs mut">الوزن والعدّات بأحسن سِت. معبّية من الي سجلته، عدّلها إذا تريد.</p>
-   ${comp.map(id => `<div class="row"><img src="img/ex3d/${id}.jpg" alt="" style="width:46px;height:46px;border-radius:12px;object-fit:cover"><span class="grow sm">${EX[id].n}</span><input class="field" style="width:76px;text-align:center" inputmode="decimal" data-evw="${id}" value="${S.best[id]?.w ?? ''}" placeholder="كغم" aria-label="الوزن"><input class="field" style="width:62px;text-align:center" inputmode="numeric" data-evr="${id}" value="${S.best[id]?.r ?? ''}" placeholder="×" aria-label="العدّات"></div>`).join('')}</div>
+   ${comp.map(id => `<div class="row"><img src="${thumb(id)}" alt="" style="width:46px;height:46px;border-radius:12px;object-fit:cover"><span class="grow sm">${EX[id].n}</span><input class="field" style="width:76px;text-align:center" inputmode="decimal" data-evw="${id}" value="${S.best[id]?.w ?? ''}" placeholder="كغم" aria-label="الوزن"><input class="field" style="width:62px;text-align:center" inputmode="numeric" data-evr="${id}" value="${S.best[id]?.r ?? ''}" placeholder="×" aria-label="العدّات"></div>`).join('')}</div>
   <div class="card"><h3>أي عضلة تحسها ضعيفة أو تريدها تكبر أكثر؟</h3><div class="chips" id="evWeak">${['chest', 'back', 'shoulders', 'biceps', 'triceps', 'quads', 'hamstrings', 'calves'].map(m => `<button data-weak="${m}">${MN[m]}</button>`).join('')}</div></div>
   <div class="card"><h3>شلون كان الكورس عليك؟</h3><div class="chips" id="evFeel"><button data-feel="easy">سهل</button><button data-feel="ok" class="on">مناسب</button><button data-feel="hard">صعب ومتعب</button></div></div>
   <button class="btn wide" data-evsubmit>شوف الكورس الجاي</button>`);
@@ -582,7 +598,7 @@ function openFore() {
   const L = S.fore || {}, days = Object.keys(L).sort(), wk = days.filter(d => daysBetween(d, today()) < 7).length, M = (S.meas || []).filter(m => m.fore), m0 = M[0], m1 = M[M.length - 1];
   show(`<div class="row"><button class="ib" data-close aria-label="رجوع">${I.back}</button><div class="grow"><h1>برنامج الساعد</h1><p class="xs mut">3 مرات بالأسبوع، بعد التمرين أو بالبيت. 6 دقايق بس</p></div></div>
   <div class="card fhero"><div class="row between"><div><span class="xs mut">هالأسبوع</span><h2 class="num">${wk} / 3</h2></div><div style="text-align:left"><span class="xs mut">ساعدك</span><h2 class="num">${m1 ? m1.fore + ' سم' : '—'}</h2>${m0 && m1 && m1 !== m0 ? `<span class="xs" style="color:#34c759">+${(m1.fore - m0.fore).toFixed(1)} سم من البداية</span>` : ''}</div></div><div class="bar"><i style="width:${Math.min(100, wk / 3 * 100)}%"></i></div></div>
-  <div class="col">${FORE.filter(([id]) => EX[id]).map(([id, r, w], i) => `<button class="exrow" data-ex="${id}"><img src="img/ex3d/${id}.jpg" alt="" loading="lazy"><div class="grow"><h3>${i + 1}. ${EX[id].n}</h3><p class="sm num" style="color:var(--g)">${r}</p><p class="xs mut">${w}</p></div><span class="k">${I.play}</span></button>`).join('')}</div>
+  <div class="col">${FORE.filter(([id]) => EX[id]).map(([id, r, w], i) => `<button class="exrow" data-ex="${id}"><img src="${thumb(id)}" alt="" loading="lazy"><div class="grow"><h3>${i + 1}. ${EX[id].n}</h3><p class="sm num" style="color:var(--g)">${r}</p><p class="xs mut">${w}</p></div><span class="k">${I.play}</span></button>`).join('')}</div>
   <button class="btn wide ${L[today()] ? 'ghost' : ''}" data-foredone>${L[today()] ? '✓ سوّيته اليوم' : 'خلصت برنامج الساعد اليوم'}</button>
   <div class="card"><h3>قيس ساعدك (كل أسبوعين)</h3><p class="xs mut">بشريط خياطة على أعرض مكان تحت الكوع، وإيدك مشدودة.</p><div class="row"><input class="field num grow" id="foreIn" inputmode="decimal" placeholder="مثلاً 24.5"><button class="btn sm" data-foremeas>احفظ</button></div></div>
   <div class="card"><h3>ليش الساعد مهم؟</h3><div class="good sm col"><p>أول عضلة تبين بالتيشيرت نص كم</p><p>قبضة أقوى = ترفع أثقل بكل تمارين الظهر</p><p>عضلة صغيرة وترتاح بسرعة، فتتحمل تدريب أكثر من غيرها</p></div></div>`);
@@ -804,7 +820,7 @@ function openBan(i) {
 }
 
 /* ================= أنا ================= */
-const VERSION = '41';
+const VERSION = '42';
 function weightInfo() {
   const start = S.startW || (S.weights[0]?.w) || +S.w || 52, goal = +S.goal || 62, cur = curW();
   const ms = [start + 1, start + 3, start + 5, start + 7].filter(x => x < goal).concat([goal]).map(x => +x.toFixed(1));
@@ -831,7 +847,7 @@ function vMe() {
   <div class="card"><h2>قياسات جسمك (سم)</h2><p class="xs mut">بشريط خياطة كل أسبوعين. الزند وانت شادّه، والخصر على السرّة.</p>
    <div class="mgrid">${[['arm', 'الزند'], ['fore', 'الساعد'], ['chest', 'الصدر'], ['sh', 'الكتف'], ['waist', 'الخصر']].map(([k, n]) => { const d = m1[k] && m0[k] ? +(m1[k] - m0[k]).toFixed(1) : null; return `<label class="f">${n}${d ? ` <span style="color:${(k === 'waist' ? d < 0 : d > 0) ? 'var(--g)' : 'var(--gold)'}" dir="ltr">${d > 0 ? '+' : ''}${AR(d)}</span>` : ''}<input class="field num" inputmode="decimal" data-meas="${k}" value="${m1[k] || ''}" placeholder="—"></label>`; }).join('')}</div>
    <button class="btn ghost wide" data-savemeas>احفظ القياسات</button></div>
-  ${bests.length ? `<div class="card"><h2>أرقامك القياسية</h2>${bests.map(([id, b]) => `<div class="row"><img src="img/ex3d/${id}.jpg" alt="" style="width:44px;height:44px;border-radius:12px;object-fit:cover"><span class="grow sm">${EX[id].n}</span><b class="num" style="color:var(--g)">${AR(b.w)} كغم × ${AR(b.r)}</b></div>`).join('')}</div>` : ''}
+  ${bests.length ? `<div class="card"><h2>أرقامك القياسية</h2>${bests.map(([id, b]) => `<div class="row"><img src="${thumb(id)}" alt="" style="width:44px;height:44px;border-radius:12px;object-fit:cover"><span class="grow sm">${EX[id].n}</span><b class="num" style="color:var(--g)">${AR(b.w)} كغم × ${AR(b.r)}</b></div>`).join('')}</div>` : ''}
   <p class="xs mut" style="text-align:center">NEXFIT • النسخة ${VERSION} • بدون إعلانات • يتحدث لحاله</p>`;
 }
 /* ================= الإعدادات (مثل الآيفون) ================= */
@@ -1158,7 +1174,7 @@ document.addEventListener('click', e => {
   if ('checkin' in d) { openCheckin(); return; }
   if (d.ck) { const [k, v] = d.ck.split(':'); CK[k] = +v; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); return; }
   if ('cksave' in d) { if (Object.keys(CK).length < 4) { toast('جاوب كل الأسئلة'); return; } S.check = S.check || {}; S.check[today()] = CK; save(); closeScreen(); return; }
-  if (d.swap) { const alts = swapOpts(d.swap); if (!alts.length) { toast('ماكو بديل لهذا التمرين'); return; } killAnims(); show(`<div class="row"><button class="ib" data-back aria-label="رجوع">${I.back}</button><h2>صعبة أو الجهاز مشغول؟ بدّل بـ</h2></div><p class="sm mut">نفس العضلة، بتمرين ثاني.</p><div class="col">${alts.map(k => `<button class="exrow" data-swapto="${k}"><img src="img/ex3d/${k}.jpg" alt="" loading="lazy"><div class="grow"><h3>${EX[k].n}</h3><p class="xs mut">${EASY[d.swap] && EASY[d.swap][0] === k ? '<span style="color:#34c759">✓ أسهل • ' + EASY[d.swap][1] + '</span>' : EX[k].gym}</p></div></button>`).join('')}</div>`, true); $('#screen').hidden = false; return; }
+  if (d.swap) { const alts = swapOpts(d.swap); if (!alts.length) { toast('ماكو بديل لهذا التمرين'); return; } killAnims(); show(`<div class="row"><button class="ib" data-back aria-label="رجوع">${I.back}</button><h2>صعبة أو الجهاز مشغول؟ بدّل بـ</h2></div><p class="sm mut">نفس العضلة، بتمرين ثاني.</p><div class="col">${alts.map(k => `<button class="exrow" data-swapto="${k}"><img src="${thumb(k)}" alt="" loading="lazy"><div class="grow"><h3>${EX[k].n}</h3><p class="xs mut">${EASY[d.swap] && EASY[d.swap][0] === k ? '<span style="color:#34c759">✓ أسهل • ' + EASY[d.swap][1] + '</span>' : EX[k].gym}</p></div></button>`).join('')}</div>`, true); $('#screen').hidden = false; return; }
   if (d.swapto && SES) { const x = SES.items[SES.k]; SES.items = SES.items.slice(); SES.items[SES.k] = Object.assign({}, x, { id: d.swapto, w: EX[d.swapto].w0 }); SES.sets[SES.k].forEach(z => z.w = EX[d.swapto].w0 || ''); stack = []; const sc = $('#screen'); sc.hidden = true; sc.innerHTML = ''; renderPlayer(); toast('تبدّل التمرين'); return; }
   if ('hardupdate' in d) { hardUpdate(); return; }
   if (d.prod) { openProd(d.prod); return; }
@@ -1176,7 +1192,7 @@ document.addEventListener('input', e => { const t = e.target; if (t.id === 'mq2'
 /* ================= إحساس التطبيق الحقيقي ================= */
 // لمسة ضوء مكان إصبعك
 const RIPS = '.dayc,.exrow,.prog,.mus,.excard,.pcard,.slot,.chc,.cd,.gbtn,.obtn,.btn,.ytbtn,.srow,.hero2,.fonts button';
-document.addEventListener('click', e => { const c = e.target.closest('[data-cliptap]'); if (c && !e.target.closest('button')) { c.classList.toggle('paused'); haptic(); } });
+document.addEventListener('click', e => { const pg = e.target.closest('polygon[data-mus]'); if (pg) { haptic(); openMuscle(pg.dataset.mus); return; } const c = e.target.closest('[data-cliptap]'); if (c && !e.target.closest('button')) { c.classList.toggle('paused'); haptic(); } });
 document.addEventListener('pointerdown', e => { const el = e.target.closest(RIPS); if (!el || RM) return; const r = el.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, sp = document.createElement('span'); sp.className = 'rip'; sp.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`; el.append(sp); setTimeout(() => sp.remove(), 600); }, { passive: true });
 // اهتزاز خفيف بالأزرار المهمة
 document.addEventListener('click', e => { const b = e.target.closest('.gbtn,.btn,[data-ok],[data-start],[data-took],[data-back],[data-close],[data-setprog]'); if (b) haptic(b.matches('[data-ok],[data-setprog]') ? 14 : 8); }, true);
