@@ -944,6 +944,13 @@ h1,h2,h3{text-wrap:balance}
 .clip.paused::after{content:'⏸';position:absolute;inset:0;display:grid;place-items:center;font-size:44px;color:#fff;background:rgba(0,0,0,.25);z-index:2}
 .cph{font-size:15px!important;padding:7px 14px!important}
 .pclip .cspd{top:auto;bottom:14px;right:auto;left:12px}
+
+/* ===== v42: رسم العضلات ===== */
+.bodym{display:flex;justify-content:center;gap:18px;padding:6px 0}.bside{display:flex;flex-direction:column;align-items:center;gap:4px}.bside small{font-size:11px;color:var(--mut)}
+.bodym polygon{transition:fill .25s,opacity .25s}.bm{fill:#3b3b44}.bb0{fill:#4a4a54}.bon{fill:#ff5a3d}
+.bodym.clk polygon[data-mus]{cursor:pointer}.bodym.clk polygon[data-mus]:active{fill:var(--g)}
+[data-theme=light] .bm{fill:#cfcfd6}[data-theme=light] .bb0{fill:#e2e2e8}
+.dotp,.dots{display:inline-block;width:10px;height:10px;border-radius:3px;background:#ff5a3d;vertical-align:-1px}.dots{opacity:.45}
 </style>
 </head>
 <body>
@@ -972,6 +979,6 @@ h1,h2,h3{text-wrap:balance}
 </div></nav>
 <div id="screen" class="screen" hidden></div>
 <div id="player" class="player" hidden></div>
-<script type="module" src="app.js?v=41"></script>
+<script type="module" src="app.js?v=42"></script>
 </body>
 </html>
