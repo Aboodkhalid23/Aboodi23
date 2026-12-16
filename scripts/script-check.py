@@ -12,6 +12,7 @@
 وانقلاب الهوك بأول 60 كلمة، وسؤال التعليقات بالنهاية (studio/style/creators-secrets.md)،
 والكلمات الصعبة النطق من studio/hard-words.md.
 """
+import os
 import re
 import sys
 
@@ -276,6 +277,22 @@ def main():
             red.append(f"سطر {i}: جملة مقحمة بنص الجملة تكسر المعنى، فككها لجملتين: {t[:70]}")
         if len(re.findall(rf"(?<![{AR}])بس(?![{AR}])", t)) >= 2:
             yellow.append(f"سطر {i}: \"بس\" مرتين بنفس السطر (لكن/فقط) تلخبط السامع: {t[:70]}")
+
+    # 13. كاشف اللهجة (CAMeL Tools، `scripts/dialect-check.py`): نسبة الفقرات العراقية، إذا المكتبة مثبتة
+    import importlib.util
+    if importlib.util.find_spec("camel_tools"):
+        spec = importlib.util.spec_from_file_location("dc", os.path.join(os.path.dirname(os.path.abspath(__file__)), "dialect-check.py"))
+        dc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(dc)
+        model = dc.load_model()
+        if model is not None:
+            res = dc.check(text, model, 3)
+            share = sum(1 for r in res if r[2] == "عراقي") / max(1, len(res))
+            other = [f"{r[0]} ({r[2]} {r[3]:.0%})" for r in res if r[2] != "عراقي" and r[3] >= 0.5]
+            if other:
+                red.append("لهجة (الكاشف): فقرات طالعة غير عراقية بثقة، تبدي من الأسطر: " + "، ".join(other[:6]) + ". شيل الكلمة الغريبة وحط علامة عراقية بيضة.")
+            if share < 0.4:
+                yellow.append(f"لهجة (الكاشف): {share:.0%} بس من الفقرات عراقية (الهدف 40% أو أكثر)، والباقي محايد. ضيف علامات عراقية بيضة (هسه، چان، گال، اكو، شنو، هواية، شگد).")
 
     # التقرير
     qs = text.count("؟") + text.count("?")

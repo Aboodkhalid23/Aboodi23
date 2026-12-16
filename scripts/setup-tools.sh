@@ -11,3 +11,9 @@ if [ -f /root/.ccr/ca-bundle.crt ]; then
     { echo "# ccr-proxy-ca"; cat /root/.ccr/ca-bundle.crt; } >> "$CERT"
   fi
 fi
+
+# كاشف اللهجة (اختياري، تقريباً 3 دقايق و600 ميغا): scripts/setup-tools.sh --dialect
+if [ "${1:-}" = "--dialect" ]; then
+  pip install -q torch --index-url https://download.pytorch.org/whl/cpu >/dev/null 2>&1 && pip install -q camel-tools >/dev/null 2>&1
+  mkdir -p ~/camel_data && CAMELTOOLS_DATA=~/camel_data camel_data -i dialectid-model26 >/dev/null 2>&1 || true
+fi
