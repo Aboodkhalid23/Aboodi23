@@ -51,6 +51,24 @@ WORD_DATE = re.compile(rf"\d{{1,2}}\s+(?:{MONTHS})|(?:{MONTHS})\s+\d{{4}}")
 BAD_NUM_DATE = re.compile(r"\b\d{1,2}/\d{1,2}/\d{4}\b")  # يوم/شهر/سنة بدل سنة/شهر/يوم
 
 
+def load_iraqi_white():
+    """يقرا جدول "الكلمات الممنوعة" من studio/style/iraqi-white.md: (الكلمة، من وين، البديل، تحذير بس؟)."""
+    import os
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "studio", "style", "iraqi-white.md")
+    rows, on = [], False
+    try:
+        for ln in open(path, encoding="utf-8"):
+            if ln.startswith("## "):
+                on = ln.startswith("## 3")
+                continue
+            cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+            if on and len(cells) == 3 and cells[0] not in ("الكلمة", "---") and not cells[0].startswith("-"):
+                rows.append((cells[0], cells[1], cells[2].lstrip("⚠ ").strip(), cells[2].startswith("⚠")))
+    except FileNotFoundError:
+        pass
+    return rows
+
+
 def load_hard_words():
     """يقرا جدول studio/hard-words.md: (الكلمة الصعبة، البديل السهل)."""
     import os
@@ -190,10 +208,22 @@ def main():
         yellow.append(f"مناطق ميتة (أكثر من {DEAD_ZONE} كلمة بدون سؤال): {len(dead)}: " + "، ".join(dead[:6]))
 
     # 8. العراقي الأبيض (studio/style/soul.md): لهجة يفهمها كل عربي، بلا خلط
-    for name, words in (("عراقي ضيق ما يفهمه غير العراقي", NARROW_IRAQI), ("فصحى تكسر الحچي", FUSHA_BREAK), ("مو عراقي", NOT_IRAQI)):
-        hits = [w for w in words if word_re(w).search(text)]
+    for word, origin, alt, soft in load_iraqi_white():
+        rx = re.compile(rf"(?<![{AR}])[وفبل]?{re.escape(word)}(?![{AR}])")
+        hits = [i for i, ln in enumerate(lines, 1) if rx.search(ln)]
         if hits:
-            yellow.append(f"لهجة: {name}: " + "، ".join(hits))
+            (yellow if soft else red).append(f"لهجة: \"{word}\" ({origin}) بالأسطر {hits[:6]}: العراقي الأبيض \"{alt}\".")
+    prog = [i for i, ln in enumerate(lines, 1) if re.search(rf"(?<![{AR}])عم\s+[يتنأب][{AR}]+", ln)]
+    if prog:
+        red.append(f"لهجة: \"عم + فعل\" (شامي) بالأسطر {prog[:6]}: العراقي الأبيض \"دا\" (دا يصير).")
+    # لسان مرتاح: كلمات طويلة أو بيها حروف ثقيلة ورا بعض
+    words = set(re.findall(rf"[{AR}]+", "\n".join(lines)))
+    long_w = sorted(w for w in words if len(re.sub(r"^(وال|بال|فال|لل|ال|و|ف)", "", w)) > 9)
+    heavy = sorted(w for w in words if re.search(r"[قضظعغحخصط]{3,}", w))  # ثلاث حروف ثقيلة لاصگة ببعض
+    if long_w:
+        yellow.append("لسان: كلمات طويلة صعبة النطق، الأحسن أقصر منها: " + "، ".join(long_w[:8]))
+    if heavy:
+        yellow.append("لسان: كلمات بيها حروف ثقيلة ورا بعض: " + "، ".join(heavy[:8]))
 
     # 9. الهوك بثلاث خطوات (studio/style/creators-secrets.md): سند ← بس ← انقلاب
     hook_start = next((i for i, ln in enumerate(lines) if ln.strip().startswith("الهوك")), None)
