@@ -67,6 +67,8 @@ social-media-skills/skills  skills/content-pillars
 
 # تصميم الأغلفة
 pottertech/claude-skills  youtube/thumbnail-design
+ContentFries/skills  skills/youtube-thumbnails
+Jakeschincariol/youtube-agent-skill  skills/yt-package
 # موقوف لحد ما ينضاف مفتاح Google (GEMINI_API_KEY) بإعدادات البيئة. شيل # من أول السطر الجاي حتى يتفعل:
 # aabrole/claude-video-thumbnail-skill  skills/video-thumbnail
 
