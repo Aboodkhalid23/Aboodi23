@@ -1,0 +1,32 @@
+{
+  "source": "W2",
+  "size": "youtube4k",
+  "background": {
+    "image": "scene-W2-4k.png",
+    "contrast": 1.08,
+    "saturation": 1.1,
+    "sharpen": 0.5,
+    "vignette": 0.25
+  },
+  "layers": [
+    {
+      "type": "text",
+      "text": "رفضوا 50 مليون!",
+      "font": "Almarai",
+      "x": 0.5,
+      "y": 0.86,
+      "size": 0.115,
+      "color": "#FFFFFF",
+      "box": {
+        "color": "#D7141A",
+        "pad": 0.22,
+        "radius": 0.12
+      },
+      "stroke": {
+        "color": "#0B0B0F",
+        "width": 0.06
+      },
+      "shadow": true
+    }
+  ]
+}

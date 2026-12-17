@@ -1,0 +1,48 @@
+{
+  "notes": [],
+  "picked": [
+    {
+      "id": "W3",
+      "label": "A",
+      "text": "گتلت شغلها بإيدها!",
+      "score": 0,
+      "layout": {
+        "face": "right",
+        "hero": "left",
+        "text_zone": "bottom_left"
+      }
+    },
+    {
+      "id": "W2",
+      "label": "B",
+      "text": "رفضوا 50 مليون!",
+      "score": 0,
+      "layout": {
+        "face": "right",
+        "hero": "left",
+        "text_zone": "bottom_left"
+      }
+    },
+    {
+      "id": "W1",
+      "label": "C",
+      "text": "قرص بالبريد!",
+      "score": 0,
+      "layout": {
+        "face": "right",
+        "hero": "left",
+        "text_zone": "bottom_left"
+      }
+    }
+  ],
+  "reels": {
+    "id": "W3",
+    "label": "R",
+    "text": "گتلت شغلها بإيدها!",
+    "layout": {
+      "face": "center",
+      "hero": "foreground",
+      "text_zone": "top_left"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "source": "W3",
+  "size": "reels",
+  "background": {
+    "image": "scene-reels.png",
+    "contrast": 1.08,
+    "saturation": 1.1,
+    "sharpen": 0.6,
+    "vignette": 0.2
+  },
+  "layers": [
+    {
+      "type": "text",
+      "text": "گتلت شغلها بإيدها!",
+      "font": "Almarai",
+      "x": 0.43,
+      "y": 0.2,
+      "size": 0.042,
+      "color": "#FFFFFF",
+      "box": {
+        "color": "#D7141A",
+        "pad": 0.22,
+        "radius": 0.12
+      },
+      "stroke": {
+        "color": "#0B0B0F",
+        "width": 0.06
+      },
+      "shadow": true
+    }
+  ]
+}
