@@ -1,0 +1,16 @@
+{
+  "notes": [],
+  "picked": [
+    {
+      "id": "N1",
+      "label": "A",
+      "text": "الكاميرا تكذب!",
+      "score": 0,
+      "layout": {
+        "face": "right",
+        "hero": "left",
+        "text_zone": "top_left"
+      }
+    }
+  ]
+}

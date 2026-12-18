@@ -1,0 +1,33 @@
+{
+  "source": "N1",
+  "size": "youtube4k",
+  "background": {
+    "image": "scene-N1-4k.png",
+    "contrast": 1.06,
+    "saturation": 1.08,
+    "sharpen": 0.5,
+    "vignette": 0.15
+  },
+  "layers": [
+    {
+      "type": "text",
+      "text": "الكاميرا تكذب!",
+      "font": "Almarai",
+      "x": 0.27,
+      "y": 0.085,
+      "size": 0.085,
+      "color": "#FFFFFF",
+      "box": {
+        "color": "#D7141A",
+        "pad": 0.22,
+        "radius": 0.14
+      },
+      "stroke": {
+        "color": "#0B0B0F",
+        "width": 0.06
+      },
+      "shadow": true,
+      "rotate": -2
+    }
+  ]
+}
