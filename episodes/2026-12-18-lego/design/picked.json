@@ -1,0 +1,16 @@
+{
+  "notes": [],
+  "picked": [
+    {
+      "id": "L1",
+      "label": "A",
+      "text": "چانت راح تفلس!",
+      "score": 0,
+      "layout": {
+        "face": "right",
+        "hero": "foreground",
+        "text_zone": "top_left"
+      }
+    }
+  ]
+}

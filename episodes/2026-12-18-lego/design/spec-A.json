@@ -1,0 +1,29 @@
+{
+  "source": "L1",
+  "size": "youtube4k",
+  "background": {
+    "image": "scene-L1-4k.png",
+    "contrast": 1.06,
+    "saturation": 1.08,
+    "sharpen": 0.5,
+    "vignette": 0.25
+  },
+  "layers": [
+    {
+      "type": "text",
+      "text": "چانت راح تفلس!",
+      "font": "Almarai",
+      "x": 0.235,
+      "y": 0.17,
+      "size": 0.105,
+      "color": "#111111",
+      "box": {
+        "color": "#FFD21F",
+        "pad": 0.22,
+        "radius": 0.14
+      },
+      "shadow": true,
+      "rotate": -3
+    }
+  ]
+}
