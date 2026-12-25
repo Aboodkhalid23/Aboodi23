@@ -464,7 +464,9 @@ details.xp{margin-top:16px}details.xp summary{min-height:52px;display:flex;align
 #read .sNext{flex:none;max-width:94%;line-height:1.6;color:color-mix(in srgb,var(--tfg) 66%,var(--tbg));opacity:1}
 #flTip{position:absolute;left:50%;bottom:calc(var(--sab) + 14px);transform:translateX(-50%);z-index:5;padding:8px 22px;border-radius:99px;background:#F4BC72;color:#1d1406;font:800 22px/1.5 var(--ui);opacity:0;transition:opacity .4s;pointer-events:none}#flTip.on{opacity:1}
 #read.shO .rPanel{display:none}
-@media (max-width:520px){#read:not(.hid) .sNext{display:none}#read .rPanel small{display:none}}
+#read.card #pBack,#read.card .sNext{display:none}#read.hand .pRow2,#read.hand .pStep{display:flex}#read.hand .pStep:nth-of-type(3){display:none}#read.hand #rPanel{width:min(720px,calc(100% - 24px))}.pStep span{flex-direction:column;align-items:center!important;gap:0!important;line-height:1.25}.pStep span:empty{display:none}#szV{flex:1;min-width:0;display:flex;justify-content:center;direction:rtl;white-space:nowrap}#szV b{font-size:18px}.pStep{min-width:0}
+.v8bar{height:22px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden;margin:14px 0}.v8bar i{display:block;height:100%;width:0;background:#F4BC72;border-radius:99px;transition:width .08s}.v8bar.ok i{background:#8FE8B0}
+@media (max-width:520px){#read:not(.hid) .sNext{display:none}#read .rPanel small{font-size:11px}#read .pStep button{width:34px}#read .pStep b{font-size:15px!important}}
 #read.flow #pLast,#read.flow #pFirst{display:grid}#wV b,#stV b{font-size:18px}.pr .v7v{min-width:86px;text-align:center;color:var(--acc)}
 #rhT{position:absolute;top:calc(var(--sat) + 64px);left:50%;transform:translateX(-50%);z-index:7;background:#e5484d;color:#fff;border-radius:99px;padding:8px 18px;font:800 16px/1.3 var(--ui)}
 </style>
@@ -532,7 +534,7 @@ window.__notoSplash=play;window.__notoSplashList=V;play();})();</script>
     </div>
     <div id="scrollV" hidden><div id="scrollTxt"></div></div>
     <div id="gBox" hidden></div>
-    <div id="flTip" data-t="v7easy"></div><div id="cdown" hidden></div><div id="mood" hidden></div>
+    <div id="cdown" hidden></div><div id="mood" hidden></div>
   </div>
   <div class="rPanel" id="rPanel">
     <div class="grab"></div>
@@ -543,7 +545,7 @@ window.__notoSplash=play;window.__notoSplashList=V;play();})();</script>
       <button class="pb" id="pFwd"></button>
       <button class="pb" id="pLast"></button>
     </div>
-    <div class="pRow2"><div class="pChips" id="pChips"></div><div class="pStep"><button id="wM">−</button><span id="wV"></span><button id="wP">+</button></div><div class="pStep"><button id="stM">−</button><span id="stV"></span><button id="stP">+</button></div></div>
+    <div class="pRow2"><div class="pChips" id="pChips"></div><div class="pStep"><button id="wM">−</button><span id="wV"></span><button id="wP">+</button></div><div class="pStep"><button id="stM">−</button><span id="stV"></span><button id="stP">+</button></div><div class="pStep"><button id="szM">−</button><span id="szV"></span><button id="szP">+</button></div></div>
   </div>
 </section>
 
@@ -582,7 +584,7 @@ const DEF={lang:"ar",mode:"card",font:"cairo",weight:2,theme:"white",fgC:"",bgC:
 const S=Object.assign({},DEF,N.get("set",{}));
 /* السرعة = شكد كلمة تطلع (wpc) وكم ثانية تبقى (tw). إنت تحدد الاثنين، ونفس الشي للتمرير */
 const NW=()=>Math.max(1,Math.min(30,Math.round(+S.wpc)||10)),TW=()=>Math.max(.5,Math.min(120,+S.tw||10)),SPD=()=>FLOW()?PACE():NW()*60/TW();
-const FLOW=()=>S.mode!=="scroll"&&!!S.flow&&!S.voice&&S.book===false,PACE=()=>Math.max(70,Math.min(200,+S.pace||120));
+const FLOW=()=>S.mode!=="scroll"&&S.book===false&&(!!S.flow||!!S.voice)&&(!S.voice||VF.bad||!!SR.rec||sf.on),PACE=()=>Math.max(70,Math.min(200,+S.pace||120));
 if(!S.v6){const o=Math.max(15,Math.min(200,+S.spd||Math.min(S.calmWpm||80,S.wpm||80)));
   Object.assign(S,{v6:1,tw:Math.max(.5,Math.round(NW()*120/o)/2),exact:true,theme:"white",fgC:"",bgC:"",weight:2,next:false,moodTint:false,moodCard:false,hardMark:false,coach:false,memo:false,gap:false});try{N.set("set",S);}catch(e){}}
 /* نسخة 4: شاشة قراءة نظيفة، نطفي الأشياء الي تشوّش مرة وحدة (تگدر ترجعها من «إضافات») */
@@ -592,6 +594,8 @@ if(!S.v4){Object.assign(S,{v4:1,focus:true,coach:false,paceGuide:false,breath:fa
 /* نسخة 6: الكلام على قد الشاشة، عبارات قصيرة كاملة، ويمشي ويا صوتك. القديم محفوظ بـprev7 ويرجع بلمسة */
 if(!S.v7){const K=["mode","flow","book","voice","exact","wpc","tw","measure","scale","next","coach","speedo","memo","moodCard","moodTint","breath","lensL","lensP","lead"],p={};K.forEach(k=>p[k]=S[k]===undefined?null:S[k]);
   Object.assign(S,{v7:1,prev7:p,new7:N.get("set",null)?1:0,mode:"card",flow:true,book:false,voice:false,exact:false,wpc:7,pace:120,guideW:true,measure:"wide",scale:1,next:true,coach:false,speedo:false,memo:false,moodCard:false,moodTint:false,breath:false,lead:"auto"});try{N.set("set",S);}catch(e){}}
+/* ٥٫١: عدد الكلمات والثواني رجع، بلا سطر خفيف تحت، والحجم وحده */
+if(!S.v71){Object.assign(S,{v71:1,exact:true,next:false,guideW:false,scale:1,words:null,ask71:S.new7?0:N.get("set",null)?1:0});try{N.set("set",S);}catch(e){}}
 const save=()=>N.set("set",S);
 
 /* ---------- اللغات ---------- */
@@ -931,7 +935,10 @@ function packChunks(out,smart){if(!smart&&S.exact!==false)return packExact(out);
 function packExact(out){const N=NW(),res=[],real=w=>/[\p{L}\p{N}]/u.test(w);let g=null,n=0;
   const push=()=>{if(!g)return;const parts=[];g.x.forEach((x,k)=>{const l=parts[parts.length-1];if(k&&g.x[k-1].c===x.c)l.t+=" "+x.raw;else parts.push({li:x.c.li,t:x.raw});});
     res.push({em:g.x.map(x=>latinD(x.raw)!==x.w),t:g.x.map(x=>x.w).join(" "),li:g.x[0].c.li,sec:g.sec,cue:g.cue,w:Math.max(1,n),parts});g=null;n=0;};
-  out.forEach(c=>{c.t.split(/\s+/).forEach((w,k)=>{const y=real(w);if(g&&y&&n>=N)push();if(!g)g={x:[],sec:c.sec,cue:k?"":c.cue||""};else if(!k&&c.cue)g.cue=(g.cue?g.cue+" · ":"")+c.cue;g.x.push({w,c,raw:c.src?.[k]||w});if(y)n++;});});
+  /* ويا الصوت: ولا مرة أكثر من عددك، وما نخلط نهاية جملة ببداية الي بعدها، حتى سكتتك تجي بمكانها */
+  let ST=null,ri=0;if(CTL()==="flow"&&S.mode!=="scroll"){ST=new Set();let a=0,q=0,sec;const cl=()=>{const L=q-a;if(L>0){const m=Math.ceil(L/N);let o=a;for(let z=0;z<m;z++){ST.add(o);o+=Math.floor(L/m)+(z<L%m?1:0);}}a=q;};
+    out.forEach(c=>{if(c.sec!==sec){cl();sec=c.sec;}c.t.split(/\s+/).forEach(w=>{if(real(w))q++;if(/[.!؟?…]["»”)]*$/.test(w))cl();});});cl();}
+  out.forEach(c=>{c.t.split(/\s+/).forEach((w,k)=>{const y=real(w);if(g&&y&&(ST?ST.has(ri):n>=N))push();if(y)ri++;if(!g)g={x:[],sec:c.sec,cue:k?"":c.cue||""};else if(!k&&c.cue)g.cue=(g.cue?g.cue+" · ":"")+c.cue;g.x.push({w,c,raw:c.src?.[k]||w});if(y)n++;});});
   push();return res;}
 /* مكانك ينحفظ برقم الكلمة، حتى ما يضيع إذا غيرت عدد الكلمات */
 const wOff=(L,i)=>{let n=0;for(let k=0;k<i&&k<L.length;k++)n+=L[k].w;return n;};
@@ -1436,6 +1443,7 @@ function openRead(d){
   if(!CARD()){const k=N.get("spos_"+doc.id,0);R.pos=fromFrac(k>=.99?0:k);syncStops();renderScroll();}
   setPlayUi();cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(loop);
   if(CARD()&&S.coach&&ANA.src!=="ai"&&Object.keys(PROV).some(isDirect))setTimeout(()=>{if(cur==="read")analyze(false).then(()=>{if(cur==="read"&&shOpen&&$("shT").textContent===t("planT"))planSheet();});},600);
+  if(S.ask71&&doc){setTimeout(()=>{if(cur==="read"&&S.ask71&&!R.playing&&!R.counting&&!shOpen){if(CTL()==="flow"){delete S.ask71;save();ask71();}}},400);return;}
   if(S.new7&&doc){setTimeout(()=>{if(cur==="read"&&S.new7&&!R.playing&&!R.counting&&!shOpen){delete S.new7;save();new7();}},400);return;}
   if(CARD()&&S.autoPlan&&!N.get("plan_"+doc.id,0))setTimeout(()=>{if(cur==="read"&&!R.playing&&!shOpen)planSheet();},350);
 }
@@ -1449,7 +1457,7 @@ const frac=()=>R.max>R.min?(R.pos-R.min)/(R.max-R.min):0;const fromFrac=k=>R.min
 function relayout(){if(cur!=="read"||!SENT.length)return;ctlUi();if(CARD())showSent();else{const k=frac();buildScroll();R.pos=fromFrac(k);syncStops();renderScroll();}}
 function buildPanel(){
   const card=CARD();const setB=(id,ic,lab)=>{$(id).innerHTML=ic;$(id).setAttribute("aria-label",lab);$(id).title=lab;};
-  if(card){setB("pFirst",IC(I.first,22),t("aPrev"));setB("pBack",IC(I.back,22)+"<span>"+t("v3stuck")+"</span>",t("v3stuck"));setB("pFwd",IC(I.fwd,24)+'<small>+5</small>',t("plus5"));setB("pLast",IC(I.last,22),t("aNext"));}
+  if(card){setB("pFirst",IC(I.first,22),t("aPrev"));setB("pFwd",IC(I.fwd,24)+'<small>+5</small>',t("plus5"));setB("pLast",IC(I.last,22),t("aNext"));}
   else{setB("pFirst",IC(I.first,22),t("aPrevPara"));setB("pBack",IC(I.back,24)+'<small>5</small>',t("aBack5"));setB("pFwd",IC(I.fwd,24)+'<small>5</small>',t("aFwd5"));setB("pLast",IC(I.last,22),t("aEnd"));}
   const C=$("pChips");C.innerHTML="";const ch=(ic,x,fn,cl)=>{const b=el("button","pChip"+(cl?" "+cl:""));b.innerHTML=IC(ic,22,1.9);b.append(el("span",null,x));b.setAttribute("aria-label",x);b.addEventListener("click",fn);C.append(b);};
   ch(I.aa,t("look"),()=>lookSheet());ch('<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',t("list"),()=>listSheet());
@@ -1479,17 +1487,18 @@ function toolsSheet(){pause();const card=CARD();openSheet(t("toolsT"),B=>{
   if(card){optRow(B,"🔊",t("listen"),t("listenS"),()=>{closeSheet();say(SENT[R.idx].t);});
     const g=grp(B);swRow(g,t("spdRow"),t("spdRowS"),!!S.speedo,v=>{S.speedo=v;save();});}
   H(t("tlCam"));optRow(B,"🎥",t("camOpt"),t("camOptS"),()=>camSheet());});}
-function stepUi(){const f=(id,v,l)=>{const x=$(id);x.textContent="";x.append(el("b",null,String(v)),el("small",null,l));};if(FLOW()){f("wV",sizeNm(),t("v7size"));f("stV",paceNm(),t("v7pace"));progUi();return;}f("wV",NW(),t("wordsU"));f("stV",TW(),t("secsU"));progUi();}
+function stepUi(){const f=(id,v,l)=>{const x=$(id);x.textContent="";x.append(el("b",null,String(v)),el("small",null,l));};f("wV",NW(),t("v8w"));f("szV",sizeNm(),t("v7size"));if(CTL()==="flow"&&CARD())f("stV",paceNm(),t("v7pace"));else f("stV",TW(),t("v8s"));progUi();}
 function progUi(){const p=$("rProg");if(!p||!SENT.length)return;const k=CARD()?(R.idx+Math.min(1,R.t/Math.max(.1,dur(R.idx))))/SENT.length:frac();p.style.width=Math.max(0,Math.min(100,k*100)).toFixed(1)+"%";}
 /* تغيير السرعة والكلام ماشي: نبقى بنفس الكلمة، ما نقفز */
 function setTw(v){v=Math.max(.5,Math.min(120,Math.round(v*10)/10));if(!(v>0)||v===TW())return;const live=cur==="read"&&CARD()&&SENT.length&&R.t>0,a=live?dur(R.idx):0;S.tw=v;save();if(a)R.t*=dur(R.idx)/a;if(cur==="read"){if(CARD())tick();else renderScroll();stepUi();}}
 function setNw(v){v=Math.max(1,Math.min(30,Math.round(v)));if(!(v>0)||v===NW())return;S.wpc=v;save();if(CARD())rewrap();else if(cur==="read")renderScroll();if(cur==="read")stepUi();}
-const setSpd=v=>FLOW()?setPace(v):setTw(Math.max(.5,Math.round(NW()*60/v*2)/2));
+const setSpd=v=>CTL()==="flow"&&CARD()?setPace(v):setTw(Math.max(.5,Math.round(NW()*60/v*2)/2));
 const twUp=()=>{const v=TW();setTw(v<3?v+.5:v<20?Math.floor(v)+1:(Math.floor(v/5)+1)*5);},twDn=()=>{const v=TW();setTw(v<=3?v-.5:v<=20?Math.ceil(v)-1:(Math.ceil(v/5)-1)*5);};
 /* يعيد تقسيم النص ويبقى على نفس الكلمة */
 function rewrap(){if(cur!=="read"||!CARD()||!doc)return;const O=SENT,o=wOff(O,R.idx);SENT=parse(doc.text);loadAna();[...R.marks,...R.cuts].forEach(m=>{m.i=idxAt(SENT,wOff(O,m.i));});R.spl=[];R.stkI=-1;R.slow={};R.extra={};R.cs={};R.idx=idxAt(SENT,o);R.t=0;R.cs[R.idx]=R.clock;$("secMap").data=null;vfReset();showSent();savePos();}
-$("wM").addEventListener("click",()=>FLOW()?sizeStep(-1):setNw(NW()-1));$("wP").addEventListener("click",()=>FLOW()?sizeStep(1):setNw(NW()+1));
-$("stM").addEventListener("click",()=>FLOW()?setPace(PACE()-10):twDn());$("stP").addEventListener("click",()=>FLOW()?setPace(PACE()+10):twUp());
+$("wM").addEventListener("click",()=>setNw(NW()-1));$("wP").addEventListener("click",()=>setNw(NW()+1));
+const FLU=()=>CARD()&&CTL()==="flow";$("stM").addEventListener("click",()=>FLU()?setPace(PACE()-25):twDn());$("stP").addEventListener("click",()=>FLU()?setPace(PACE()+25):twUp());
+$("szM").addEventListener("click",()=>sizeStep(-1));$("szP").addEventListener("click",()=>sizeStep(1));
 function showNow(){if(CARD())showSent();else renderScroll();}
 function setPlayUi(){$("pPlay").innerHTML=R.playing||R.counting?PAUSE:PLAY;$("pPlay").setAttribute("aria-label",t(R.playing?"aPause":"aPlay"));$("rClock").classList.toggle("rec",R.playing);stepUi();}
 async function wakeOn(){try{if(navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null;});}}catch(e){}if(!wake)nsOn();}
@@ -1497,7 +1506,7 @@ async function wakeOn(){try{if(navigator.wakeLock&&!wake){wake=await navigator.w
 let nsV=null;function nsOn(){try{if(!nsV){nsV=document.createElement("video");nsV.setAttribute("playsinline","");nsV.setAttribute("muted","");nsV.muted=true;nsV.loop=true;nsV.src=NS_MP4;nsV.style.cssText="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0";document.body.append(nsV);}const p=nsV.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
 function nsOff(){try{if(nsV)nsV.pause();}catch(e){}}
 const NS_MP4="data:video/mp4;base64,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";
-function play(){if(R.playing||R.counting)return;if(FLOW())flStart();if(rmUsesMedia())rmMedia(true);if(!CARD()&&R.beat>=R.LM[R.LM.length-1].b+R.lastW-.5){R.pos=R.min;syncStops();}
+function play(){if(R.playing||R.counting)return;if(FLOW())flStart();else if(S.voice&&CARD()&&!BOOK())vfStart();if(rmUsesMedia())rmMedia(true);if(!CARD()&&R.beat>=R.LM[R.LM.length-1].b+R.lastW-.5){R.pos=R.min;syncStops();}
   const goP=()=>{const first=!R.clock;R.drag=false;if(first){R.cs={};R.cs[R.idx]=0;}R.counting=false;$("cdown").hidden=true;R.playing=true;R.vel=0;R.hold=0;{const b=R.beat;syncStops();if(b>=0&&R.LM&&Math.abs(posAt(b)-R.pos)<R.lineH)R.beat=b;}setPlayUi();calmSoon();wakeOn();if(CARD()&&first&&S.moodCard&&!sf.on)showMood(R.idx);if(CARD())vfStart();};
   if(S.cd&&S.cdN&&!R.clock&&!sf.on){R.counting=true;let n=S.cdN;const c=$("cdown");c.hidden=false;c.textContent=AR(n);setPlayUi();clearInterval(R.cdT);R.cdT=setInterval(()=>{n--;if(n<=0){clearInterval(R.cdT);goP();}else c.textContent=AR(n);},850);}
   else goP();}
@@ -1526,13 +1535,15 @@ document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});
 /* ---------- تمرين الحفظ + اسمع نفسك ---------- */
 const SR={rec:null,url:null};
 async function selfRec(){if(sf.on){toast(t("vfCam"));return;}if(SR.rec){try{SR.rec.stop();}catch(e){}return;}
+  pause();vfStop();flStop();
   try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const mt=["audio/mp4","audio/webm"].find(x=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x))||"";
     const r=new MediaRecorder(st,mt?{mimeType:mt}:undefined),parts=[];r.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data);};
-    r.onstop=()=>{st.getTracks().forEach(x=>x.stop());SR.rec=null;if(parts.length){if(SR.url)URL.revokeObjectURL(SR.url);SR.url=URL.createObjectURL(new Blob(parts,{type:r.mimeType||mt||"audio/mp4"}));if(!RH.quiet)selfPlay();}if(cur==="read")buildPanel();};
+    r.onstop=()=>{st.getTracks().forEach(x=>x.stop());SR.rec=null;flStop();if(R.playing&&cur==="read"){if(FLOW())flStart();else vfStart();}if(parts.length){if(SR.url)URL.revokeObjectURL(SR.url);SR.url=URL.createObjectURL(new Blob(parts,{type:r.mimeType||mt||"audio/mp4"}));if(!RH.quiet)selfPlay();}if(cur==="read")buildPanel();};
     pause();SR.rec=r;r.start();buildPanel();toast(t("selfGo"));}catch(e){SR.rec=null;toast(t(e&&e.name==="NotAllowedError"?"vfDeny":"selfNo"));}}
 function selfPlay(){if(!SR.url)return;try{const a=new Audio(SR.url);a.play().then(()=>toast(t("selfPlayT"))).catch(()=>toast(t("selfTap")));}catch(e){}}
 function selfStop(){rehOff();if(SR.rec){try{SR.rec.onstop=null;SR.rec.stop();SR.rec.stream&&SR.rec.stream.getTracks().forEach(x=>x.stop());}catch(e){}SR.rec=null;}}
 /* ---------- يمشي ويا صوتك + سماعة الطلاقة ---------- */
+const STAND=()=>!!navigator.standalone||matchMedia("(display-mode: standalone)").matches;
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
 const VF={on:false,live:false,rec:null,p:0,p0:0,base:0,len:0,rk:0,lastAt:0,heardAt:0,cw:[],gen:0,fails:0};
 function vw(s){return norm(s).split(" ").filter(Boolean);}
@@ -1546,7 +1557,7 @@ function vfAlign(words){
   for(let k=0;k<nw.length;k++){const h=nw[k];
     if(n>=4&&p>=3&&wm(h,cw[0])&&nw[k+1]&&wm(nw[k+1],cw[1])){rk++;p=2;k++;continue;}
     if(nx.length>=2&&p>=Math.ceil(n*.5)&&wm(h,nx[0])&&nw[k+1]&&wm(nw[k+1],nx[1])&&!(p<n&&wm(h,cw[p]))){cut=k-1;break;}
-    for(let j=p;j<Math.min(n,p+4);j++){if(wm(h,cw[j])){p=j+1;break;}}
+    for(let j=p;j<Math.min(n,p+4);j++){if(wm(h,cw[j])&&(j-p<2||k+1>=j*.6)){p=j+1;break;}}
     if(p>=n){cut=k;break;}}
   if(p!==VF.p){VF.p=p;VF.heardAt=performance.now();}
   if(rk>VF.rk){VF.rk=rk;mark();toast(t("vfAgain"));}
@@ -1555,19 +1566,23 @@ function vfNext(base,words){VF.keep=base;VF.base=base;VF.p0=0;VF.p=0;VF.rk=0;
   if(R.idx<SENT.length-1){go(R.idx+1,true);if(words&&VF.live&&R.playing)vfAlign(words);}
   else{pause();finish();}}
 function vfReset(){VF.base=VF.keep!=null?VF.keep:VF.len;VF.keep=null;VF.p0=0;VF.p=0;VF.rk=0;VF.heardAt=performance.now();vfChunk();}
-function vfDrives(){return VF.live&&S.voice;}
-function vfStart(){if(FLOW()||!(S.voice||S.speedo)||!CARD()||VF.on)return;if(sf.on){toast(t("vfCam"));return;}if(!SRC){toast(t("vfNo"));return;}
-  VF.on=true;VF.fails=0;vfReset();vfSession();}
-function vfSession(){if(!VF.on)return;const g=++VF.gen;let r;try{r=new SRC();}catch(e){vfStop();toast(t("vfNo"));return;}
+function vfDrives(){return VF.live&&S.voice&&!FLOW();}
+/* ما اشتغل فهم الكلمات: نرجع نسمع الصوت بس، وما نوگف التصوير */
+function vfBad(k){vfStop();if(!S.voice){toast(t(k));return;}VF.bad=true;toast(t(k));R.t=0;flZero();if(R.playing||R.counting)flStart();if(cur==="read"){ctlUi();stepUi();}}
+function vfStart(){if(FLOW()||!(S.voice||S.speedo)||!CARD()||BOOK()&&!S.speedo)return;if(VF.on){if(!R.counting)vfReset();return;}if(sf.on){toast(t("vfCam"));return;}if(!SRC){vfBad("v8bad");return;}
+  VF.on=true;VF.fails=0;VF.got=false;VF.t0=0;vfReset();vfSession();const g0=VF.sid=(VF.sid||0)+1;setTimeout(()=>{if(VF.on&&!VF.live&&VF.sid===g0&&!document.hidden)vfBad("v8bad");},N.get("srok",0)?7000:25000);}
+function vfSession(){if(!VF.on)return;const g=++VF.gen;let r;try{r=new SRC();}catch(e){vfBad("v8bad");return;}
   r.lang=vfLang();r.continuous=true;r.interimResults=true;r.maxAlternatives=1;VF.rec=r;VF.len=0;VF.tb=VF.tot||0;VF.base=0;VF.p0=VF.p;VF.rk=0;
-  r.onstart=()=>{if(g!==VF.gen)return;VF.live=true;VF.fails=0;VF.heardAt=performance.now();tick();};
-  r.onresult=e=>{if(g!==VF.gen||!R.playing)return;let tx="";for(let i=0;i<e.results.length;i++)tx+=" "+e.results[i][0].transcript;const words=vw(tx);VF.len=words.length;VF.lastAt=performance.now();VF.tot=Math.max(VF.tot||0,VF.tb+words.length);spdRec();vfAlign(words);tick();};
-  r.onerror=e=>{if(g!==VF.gen)return;const c=e&&e.error;if(c==="not-allowed"||c==="service-not-allowed"){vfStop();S.voice=false;save();buildPanel();toast(t("vfDeny"));}
-    else if(c==="network"){VF.fails++;if(VF.fails>2){vfStop();toast(t("vfNet"));}}else if(c!=="no-speech"&&c!=="aborted")VF.fails++;};
-  r.onend=()=>{if(g!==VF.gen)return;VF.rec=null;if(VF.on&&R.playing&&VF.fails<6)setTimeout(()=>{if(g===VF.gen&&VF.on)vfSession();},VF.fails?600:120);else{VF.live=false;tick();}};
-  try{r.start();}catch(e){VF.fails++;setTimeout(()=>{if(g===VF.gen&&VF.on)vfSession();},500);}}
+  r.onstart=()=>{if(g!==VF.gen)return;VF.live=true;N.set("srok",1);VF.heardAt=performance.now();tick();};
+  r.onresult=e=>{if(g!==VF.gen)return;VF.got=true;VF.fails=0;if(!R.playing){let z="";for(let i=0;i<e.results.length;i++)z+=" "+e.results[i][0].transcript;VF.len=vw(z).length;return;}let tx="";for(let i=0;i<e.results.length;i++)tx+=" "+e.results[i][0].transcript;const words=vw(tx);VF.len=words.length;VF.lastAt=performance.now();VF.tot=Math.max(VF.tot||0,VF.tb+words.length);spdRec();vfAlign(words);tick();};
+  r.onerror=e=>{if(g!==VF.gen)return;const c=e&&e.error;if(c==="not-allowed"||c==="service-not-allowed"){vfBad(c==="not-allowed"&&!STAND()?"vfDeny":"v8bad");}
+    else if(c==="network"){VF.fails++;if(VF.fails>2)vfBad("v8net");}else if(c!=="no-speech"&&c!=="aborted")VF.fails++;};
+  r.onend=()=>{if(g!==VF.gen)return;VF.rec=null;if(VF.on&&VF.fails>=6){vfBad("v8bad");return;}if(VF.on&&(R.playing||R.counting))setTimeout(()=>{if(g===VF.gen&&VF.on)vfSession();},VF.fails?600:120);else{VF.on=false;VF.live=false;tick();}};
+  try{r.start();}catch(e){VF.fails++;if(VF.fails>=5){vfBad("v8bad");return;}setTimeout(()=>{if(g===VF.gen&&VF.on)vfSession();},500);}}
 function vfStop(){VF.on=false;VF.live=false;VF.gen++;const r=VF.rec;VF.rec=null;if(r){try{r.onend=null;r.abort();}catch(e){}}}
-function vfTick(){if(!VF.live||!R.playing)return;const n=VF.cw.length;if(n&&VF.p>=Math.ceil(n*.75)&&performance.now()-VF.heardAt>1600)vfNext(VF.len);}
+function vfTick(){if(!VF.live||!R.playing)return;const n=VF.cw.length,q=performance.now()-Math.max(VF.heardAt,VF.lastAt||0),c=VF.len-VF.base;if(!n)return;
+  /* آخر كلمة رقم أو اسم إنجليزي وما انفهمت: عدد الي حچيته يكفي وسكتت، فخلصت */
+  if(q>900&&(VF.p>=Math.max(1,n-1)&&c>=Math.max(1,n-1)||c>=n&&VF.p>=n*.5)||q>1600&&(VF.p>=Math.ceil(n*.75)||c>=n+1))vfNext(VF.len);}
 function spdRec(){const now=R.clock;(VF.hist=VF.hist||[]).push([now,VF.tot]);while(VF.hist.length>2&&now-VF.hist[0][0]>7)VF.hist.shift();
   if(VF.first==null)VF.first=now;}
 function spdNow(){const h=VF.hist||[];if(h.length<2)return 0;const a=h[0],b=h[h.length-1],dt=b[0]-a[0];if(dt<2.5||b[1]-a[1]<4)return 0;return Math.round((b[1]-a[1])/dt*60);}
@@ -1589,7 +1604,7 @@ function dafSheet(){openSheet(t("dafT"),B=>{B.append(el("p","note",t("dafS")));c
 function loop(ts){raf=requestAnimationFrame(loop);const dt=last?Math.min(CARD()?1:.1,(ts-last)/1000):0;last=ts;if(cur!=="read")return;
   if(R.playing&&!R.counting){R.clock+=dt;$("rTime").textContent=mmss(R.clock);
     if(CARD()&&R.moodT>0){R.moodT-=dt;if(R.moodT<=0){R.moodT=0;$("mood").hidden=true;}tick();return;}
-    if(CARD()){R.t+=dt;const du=dur(R.idx);if(vfDrives()){vfTick();}else if(FLOW()){R.t-=dt;flHear(dt);flStep(dt);if(!R.playing)return;}else if(R.t>=du){if(R.idx<SENT.length-1){const ov=Math.min(1,R.t-du);go(R.idx+1,true);R.t=ov;}else{R.t=du;pause();finish();return;}}tick();rmWaitUi();}
+    if(CARD()){R.t+=dt;const du=dur(R.idx);if(vfDrives()){vfTick();}else if(S.voice&&!BOOK()&&!FLOW()){R.t-=dt;}else if(FLOW()){R.t-=dt;flHear(dt);flStep(dt);if(!R.playing)return;}else if(R.t>=du){if(R.idx<SENT.length-1){const ov=Math.min(1,R.t-du);go(R.idx+1,true);R.t=ov;}else{R.t=du;pause();finish();return;}}tick();rmWaitUi();}
     else{if(R.hold>0){R.hold-=dt;return;}if(R.drag)return;R.vel=Math.min(1,R.vel+dt*1.2);R.beat+=dt*SPD()/60*R.vel;R.pos+=(posAt(R.beat)-R.pos)*Math.min(1,dt*7);
       while(R.stops&&R.si<R.stops.length&&R.pos>=R.stops[R.si].y){const st=R.stops[R.si++];if(st.k==="end"){R.hold=.6;R.vel=0;}else{R.pos=st.y;renderScroll();pause();toast(t("secPaused",st.name));return;}}
       if(R.beat>=R.LM[R.LM.length-1].b+R.lastW){R.pos=R.max;renderScroll();pause();finish();return;}renderScroll();}}
@@ -1610,7 +1625,7 @@ $("rInv").addEventListener("click",()=>{const dark=!$("read").classList.contains
 $("pPlay").addEventListener("click",toggle);
 $("pFirst").addEventListener("click",()=>{if(CARD())prev();else paraJump(-1);});
 $("pLast").addEventListener("click",()=>{if(CARD())next();else paraJump(1);});
-$("pBack").addEventListener("click",()=>rescue());
+$("pBack").addEventListener("click",()=>{if(!CARD())rescue();});
 $("pFwd").addEventListener("click",()=>{if(CARD()){R.extra[R.idx]=(R.extra[R.idx]||0)+5;tick();toast(t("plus5Toast"));}else glide(posAt(beatAt(R.pos)+SPD()/12));});
 /* بوضع «بإيدي» الأزرار تختفي: نص الشاشة يقلب العبارة، وفوگ أو جوه يطلّع الأزرار */
 const midY=y=>y>innerHeight*.16&&y<innerHeight*.82;
@@ -1680,7 +1695,7 @@ function rmKey(e){if(LOCKED())return;const code=rmCode(e);rmLog("⌨️ "+(e.key
   if(e.key==="r"||e.key==="R"){if(CARD())again();return;}
   const a=rmAct(code,e);if(!a)return;
   if(code==="Escape"&&shOpen){closeSheet();return;}
-  e.preventDefault();const now=performance.now();if(e.repeat){if(a==="next"&&CARD()&&!RM.held&&now-RM.lastK>550){RM.held=1;if(R.idx>0&&RM.from!=null&&RM.from<R.idx)go(RM.from,true);rescue();}return;}RM.held=0;RM.from=R.idx;if(now-RM.lastK<140)return;RM.lastK=now;
+  e.preventDefault();const now=performance.now();if(e.repeat){return;}RM.held=0;RM.from=R.idx;if(now-RM.lastK<140)return;RM.lastK=now;
   if(document.activeElement&&document.activeElement!==document.body&&document.activeElement.blur)document.activeElement.blur();
   rmDo(a);}
 window.addEventListener("keydown",rmKey,true);
@@ -1916,45 +1931,46 @@ function fit(){
   const cap=Math.max(40,Math.min(H*.46,W*.2)),sc=Math.min(1,S.scale||1),k=[W,H|0,MW,S.font,S.weight,S.lead,FIT.f||0].join();
   if(FIT.k!==k||FIT.s!==SENT){const p=el("p","sPrb");p.dir=x.dir;p.style.cssText="position:absolute;visibility:hidden;left:0;top:0;max-width:"+MW+"px;font-family:"+x.style.fontFamily+";font-weight:"+x.style.fontWeight;box.append(p);
     const st=Math.max(1,Math.ceil(SENT.length/60)),a=[];for(let i=0;i<SENT.length;i+=st){p.textContent=SENT[i].t;a.push(fitOne(p,MW,H,cap));}p.remove();a.sort((m,n)=>m-n);FIT.base=a[Math.floor(a.length*.2)]||cap;FIT.k=k;FIT.s=SENT;}
-  let best=fitOne(x,MW,H,FIT.base);best=Math.max(12,Math.floor(best*sc));x.style.fontSize=best+"px";x.style.lineHeight=Math.max(1.42,lhv(best));
+  const S1=S.scale||1;let best=fitOne(x,MW,H,S1>1?Math.min(cap*1.2,FIT.base*S1):FIT.base);best=Math.max(12,Math.floor(best*sc));x.style.fontSize=best+"px";x.style.lineHeight=Math.max(1.42,lhv(best));
   mc.style.fontSize=Math.round(best*.6)+"px";$("sNext").style.fontSize=Math.round(Math.max(18,Math.min(FIT.base*.42,H*.1)))+"px";
 }
 /* أكبر أو أصغر: الشاشة أصلاً مليانة، فالأكبر يعني كلمات أقل بكل عبارة */
 function sizeStep(d){if(!CARD()){S.scale=Math.max(.6,Math.min(2,+((S.scale||1)+d*.1).toFixed(2)));save();relayout();return;}
-  const sc=Math.min(1,S.scale||1);if(d>0){if(sc<1){S.scale=Math.min(1,+(sc+.1).toFixed(2));save();relayout();}else if(NW()>3)setNw(NW()-1);else toast(t("v7max"));}
-  else if(NW()<14&&sc>=1)setNw(NW()+1);else{S.scale=Math.max(.5,+(sc-.1).toFixed(2));save();relayout();}stepUi();}
-const sizeNm=()=>{const n=NW();return t((S.scale||1)<.95?"v7z0":n<=4?"v7z4":n<=6?"v7z3":n<=8?"v7z2":n<=11?"v7z1":"v7z0");};
+  const L=[.55,.7,.85,1,1.2,1.45],c=S.scale||1;let k=0;L.forEach((x,i)=>{if(Math.abs(x-c)<Math.abs(L[k]-c))k=i;});const q=$("sTxt").style.fontSize;if(!L[k+d]){if(d>0)toast(t("v8max"));return;}
+  S.scale=L[k+d];save();relayout();stepUi();if(d>0&&c>=1&&q===$("sTxt").style.fontSize)toast(t("v8max"));}
+const sizeNm=()=>{const c=S.scale||1;return t(c<.62?"v8z":c<.78?"v7z0":c<.92?"v7z1":c<1.1?"v7z2":c<1.3?"v7z3":"v7z4");};
 const paceNm=()=>{const p=PACE();return t(p<105?"v7p0":p<130?"v7p1":p<155?"v7p2":"v7p3");};
-function setPace(v){v=Math.max(70,Math.min(200,Math.round(v/5)*5));if(v===PACE())return;const a=R.t>0&&SENT.length?R.t/dur(R.idx):0;S.pace=v;FL.ema=0;save();if(a)R.t=a*dur(R.idx);if(cur==="read"){tick();stepUi();}}
+function setPace(v){v=v<105?95:v<130?120:v<155?145:170;if(v===PACE())return;const a=R.t>0&&SENT.length?R.t/dur(R.idx):0;S.pace=v;save();if(a)R.t=a*dur(R.idx);if(cur==="read"){tick();stepUi();}}
 
 /* ---------- يمشي وياك: يسمع بس إذا دا تحچي أو ساكت. ما يحتاج نت، ولا شي ينرسل ولا ينحفظ ---------- */
 const FL={live:false,req:0,st:null,own:false,ctx:null,an:null,buf:null,floor:0,talk:false,hot:-9,sil:0,spoke:0,ema:0,hist:[],gw:-1,tipAt:-99,rush:0,gen:0,off:0,tail:false};
-const flP=()=>FL.live&&FL.ema?Math.max(PACE()*.9,Math.min(PACE()*1.9,FL.ema)):PACE();
+const flP=()=>FL.ema||S.myP||PACE();
 const flZero=()=>{FL.tail=false;FL.sil=0;FL.spoke=0;};
-async function flStart(){clearTimeout(FL.off);if(!FLOW()||FL.live||FL.req||sf.on&&!sf.stream)return;FL.req=1;const G=++FL.gen;let c=null,st=null,own=false;const drop=()=>{try{if(own&&st)st.getTracks().forEach(x=>x.stop());c&&c.close();}catch(_){}};
+async function flStart(){clearTimeout(FL.off);if(!FLOW()&&!FL.test||FL.live||FL.req||sf.on&&!sf.stream)return;FL.req=1;const G=++FL.gen;let c=null,st=null,own=false;const drop=()=>{try{if(own&&st)st.getTracks().forEach(x=>x.stop());c&&c.close();}catch(_){}};
   try{const C=window.AudioContext||window.webkitAudioContext;c=new C();if(c.state!=="running")c.resume().catch(()=>{});
-    const sh=SR.rec?SR.rec.stream:sf.on?sf.stream:null;own=!sh;st=sh||await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    if(G!==FL.gen||cur!=="read"||!FLOW()){drop();if(G===FL.gen)FL.req=0;return;}
-    if(c.state!=="running")await Promise.race([c.resume(),new Promise(q=>setTimeout(q,1500))]);if(G!==FL.gen){drop();return;}if(c.state!=="running")throw new Error("ctx");const an=c.createAnalyser();an.fftSize=1024;c.createMediaStreamSource(st).connect(an);
-    Object.assign(FL,{live:true,st,own,ctx:c,an,buf:new Float32Array(1024),floor:0,talk:false,hot:-9});flZero();
+    const sh=SR.rec?SR.rec.stream:sf.on?sf.stream:null;own=!sh;st=sh||await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    if(G!==FL.gen||cur!=="read"||!FLOW()&&!FL.test){drop();if(G===FL.gen)FL.req=0;return;}
+    if(c.state!=="running")await Promise.race([c.resume(),new Promise(q=>setTimeout(q,1500))]);if(G!==FL.gen){drop();return;}if(c.state!=="running")throw new Error("ctx");const an=c.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=0;const hp=c.createBiquadFilter(),lp=c.createBiquadFilter();hp.type="highpass";hp.frequency.value=130;lp.type="lowpass";lp.frequency.value=4000;c.createMediaStreamSource(st).connect(hp);hp.connect(lp);lp.connect(an);
+    Object.assign(FL,{live:true,st,own,ctx:c,an,buf:new Float32Array(2048),V:mkVad(),talk:false,hot:-9});flZero();
     st.getTracks().forEach(x=>x.addEventListener("ended",()=>{if(FL.st===st)flStop();}));}
   catch(e){drop();if(G!==FL.gen)return;if(!FL.told){FL.told=1;toast(t("v7noMic"));}}
   FL.req=0;if(cur==="read")stepUi();}
 function flStop(){clearTimeout(FL.off);FL.gen++;FL.req=0;try{if(FL.own&&FL.st)FL.st.getTracks().forEach(x=>x.stop());FL.ctx&&FL.ctx.close();}catch(e){}Object.assign(FL,{live:false,st:null,ctx:null,an:null,talk:false});}
 function flHear(dt){if(!FL.live)return;if(FL.ctx.state!=="running"){flStop();flStart();return;}FL.an.getFloatTimeDomainData(FL.buf);let q=0;for(const v of FL.buf)q+=v*v;const r=Math.sqrt(q/FL.buf.length),now=performance.now()/1000;
-  /* أرضية الضوضاء: تنزل بسرعة وتصعد على مهل، فصوت المكيف ما ينحسب كلام */
-  FL.floor=!FL.floor?r:r<FL.floor?FL.floor+(r-FL.floor)*Math.min(1,dt*8):FL.floor+(r-FL.floor)*Math.min(1,dt*.03);
-  if(r>Math.max(.004,FL.floor*2.6))FL.hot=now;FL.talk=now-FL.hot<.2;}
+  FL.talk=FL.V(r,now,dt);FL.on=FL.V.on;}
+/* مو رقم ثابت: نقيس هدوء الغرفة ونقيس صوتك، ونحط الحد بيناتهم. فالصوت الناصي من نص متر ينسمع */
+function mkVad(){let bk=[],cur=1e9,cT=-1,pk=-120,hot=-9,on=false,sm=null;const v=(r,T,dt)=>{const d=20*Math.log10(r+1e-7),k=1-Math.pow(.5,dt/.0167);sm=sm==null?d:sm+(d-sm)*k;cur=Math.min(cur,sm);
+  if(cT<0)cT=T;if(T-cT>.5){bk.push(cur);if(bk.length>16)bk.shift();cur=sm;cT=T;}
+  pk=sm>pk?pk+(sm-pk)*(1-Math.pow(.7,dt/.0167)):pk-dt*1.2;const fl=Math.max(Math.min(cur,...bk),pk-45);pk=Math.max(pk,fl+9);const g=pk-fl;on=sm>fl+Math.max(4,g*(on?.32:.42));if(on)hot=T;
+  v.on=on;v.lvl=Math.max(0,Math.min(1,(sm-fl)/g));v.gap=g;v.db=sm;return T-hot<.2;};return v;}
 function flStep(dt){const s=SENT[R.idx],du=dur(R.idx);if(!FL.live){if(FL.req)return;R.t+=dt;if(R.t>=du)flNext(false);return;}
-  if(FL.talk){R.t+=dt;FL.spoke+=dt;FL.sil=0;}else FL.sil+=dt;
-  /* كل ما نقرب من نهاية العبارة تكفي سكتة أقصر. مضبوطة على كلام حقيقي سريع */
-  const p=R.t/du;let need=FL.tail&&p<.55?2.6:p>=.75?.26:p>=.5?.4:p>=.3?.7:1.1;
-  if(p<.97&&need<.7){const j=flWord(s,p),w=s.t.split(/\s+/);for(let k=Math.max(0,j-1);k<=j+1&&k<w.length-1;k++)if(/[،,؛:.!؟?…]["»)]*$/.test(w[k])){need=.7;break;}}
-  if(FL.spoke>.3&&FL.sil>=need||FL.spoke>.02&&FL.sil>=Math.max(need,1.5)||R.t>=du&&(FL.sil>=.18||R.t>=du+Math.min(1,du*.3)))flNext(true);}
-function flNext(heard){const tl=heard&&FL.sil===0;if(heard&&FL.talk&&FL.sil===0)FL.ema=(FL.ema||PACE())*.97;/* تأخر وهو بعده يحچي: يعني إحنا أسرع منه، نهدّي */
-  else if(heard){const sp=Math.max(.3,FL.spoke-.15),v=Math.max(60,Math.min(260,sWt(SENT[R.idx]).wt*60/sp));FL.ema=FL.ema?FL.ema*.8+v*.2:(PACE()+v)/2;FL.hist.push({i:R.idx,v});
-    FL.rush=v>Math.max(PACE()*1.4,FL.ema*1.3)?FL.rush+1:0;if(FL.rush>=2&&R.clock-FL.tipAt>20){FL.tipAt=R.clock;FL.rush=0;const x=$("flTip");x.classList.add("on");setTimeout(()=>x.classList.remove("on"),2400);}}
-  flZero();if(R.idx<SENT.length-1){go(R.idx+1,true);FL.tail=tl;}else{R.t=dur(R.idx);pause();finish();}}
+  if(FL.talk){R.t+=dt;if(FL.on!==false)FL.spoke+=dt;FL.sil=0;}else FL.sil+=dt;
+  /* ما ننتقل إلا إذا حچيت أغلب العبارة وسكتت. وكل ما تكون «هادئ» أكثر، ننتظرك أطول */
+  const p=R.t/du,c=PACE(),m=c<105?1.5:c<130?1.15:c<155?1:.8,need=(p>=1.05?.3:p>=.9?.6:p>=.7?1.1:1.6)*m;
+  if(FL.spoke>.08&&p>=.2&&FL.sil>=need||R.t>=du*1.9+1.5)flNext(true);}
+function flNext(heard){if(heard&&FL.sil>0&&FL.spoke>.6){const v=sWt(SENT[R.idx]).wt*60/Math.max(.3,R.t-.15),c=flP();FL.hist.push({i:R.idx,v:Math.max(60,Math.min(260,v))});
+    if(v>c*.6&&v<c*1.5){FL.ema=S.myP=Math.round(Math.max(85,Math.min(185,c+(v-c)*.12))*10)/10;}}
+  flZero();if(R.idx<SENT.length-1){go(R.idx+1,true);}else{R.t=dur(R.idx);pause();finish();}}
 const flWord=(s,p)=>{sWt(s);let g=p*s.wt,j=0;while(j<s.wl.length-1&&g>=s.wl[j]){g-=s.wl[j];j++;}return j;};
 function flGlow(){const on=S.guideW!==false&&FLOW()&&(R.playing||R.t>0),j=on?flWord(SENT[R.idx],Math.min(1,R.t/dur(R.idx))):-1;if(j===FL.gw)return;FL.gw=j;$("sTxt").querySelectorAll(".w").forEach(q=>q.classList.toggle("now",+q.dataset.j===j));}
 function tick(){progUi();if(!CARD())return;flGlow();$("rCount").textContent=AR(R.idx+1)+"/"+AR(SENT.length)+(S.showLeft?" · "+t("left2",mmss(leftTime())):"");const du=dur(R.idx),fr=vfDrives()?(VF.cw.length?VF.p/VF.cw.length:0):Math.max(0,Math.min(1,R.t/du));if(vfDrives())$("rCount").textContent+=" · 🎙️";spdUi();$("tally").querySelector("i").style.width=(fr*100)+"%";$("tally").classList.toggle("warn",!vfDrives()&&R.playing&&du>=5&&du-R.t<=2&&R.t<du);stepUi();
@@ -2100,8 +2116,10 @@ function seg(g,items){const d=el("div","seg");items.forEach(o=>{const b=mk3(o.on
 function slider(g,name,min,max,st,get,set,f){const w=el("div","sl"),h=el("div","hd"),v=el("span",null,f(get())),b=el("div","bd"),r=el("input","rng");r.type="range";r.min=min;r.max=max;r.step=st;r.setAttribute("aria-label",name);
   const p=()=>{r.value=get();r.style.setProperty("--p",((get()-min)/(max-min)*100)+"%");v.textContent=f(get());};const go2=x=>{set(Math.max(min,Math.min(max,x)));p();};
   r.addEventListener("input",()=>go2(+r.value));h.append(el("b",null,name),v);b.append(mk3("","−",()=>go2(get()-st)),r,mk3("","+",()=>go2(get()+st)));w.append(h,b);g.append(w);p();}
-const CTL=()=>S.voice?"voice":S.book!==false?"hand":S.flow?"flow":"beat";
-function setCtl(m){const was=CTL();if(m===was)return;if(cur==="read")pause();S.book=m==="hand";S.flow=m==="flow";if(m!=="flow")flStop();if(S.voice!==(m==="voice")){if(cur==="read")vfToggle();else{S.voice=m==="voice";}}save();if(cur==="read"){R.t=0;R.pk=-1;ctlUi();showNow();buildPanel();}}
+const CTL=()=>S.book!==false?"hand":S.flow||S.voice?"flow":"beat";
+function setCtl(m){const was=CTL();if(m===was)return;if(cur==="read")pause();S.book=m==="hand";S.flow=m==="flow";S.voice=m==="flow"&&S.words===true;vfStop();flStop();VF.bad=false;save();if(cur==="read"){R.t=0;R.pk=-1;ctlUi();if(CARD()&&doc)rewrap();showNow();buildPanel();}}
+/* يفهم كلماتي (أدق) أو يسمع صوتي بس */
+function setWords(v){pause();vfStop();flStop();VF.bad=false;S.words=!!v;S.voice=CTL()==="flow"&&S.words;save();if(cur==="read"){R.t=0;vfReset();ctlUi();showNow();buildPanel();}}
 function ctlUi(){const rd=$("read");rd.classList.toggle("hand",CARD()&&CTL()==="hand");rd.classList.toggle("beat",CARD()&&CTL()==="beat");rd.classList.toggle("flow",FLOW());rd.classList.toggle("card",CARD());const L=innerWidth>innerHeight,p=(L?S.lensL:S.lensP)||(S.pos==="top"?"T":"N");["T","L","R"].forEach(k=>rd.classList.toggle("ln"+k,CARD()&&p===k));}
 const lensSide=()=>/ln[LR]/.test($("read").className);
 const sumT=()=>t(CARD()?"v5sum":"v5sumS",cntW(NW(),"w"),cntW(TW(),"s"),cntW(Math.round(TW()/NW()*10)/10||.1,"s"));
@@ -2115,10 +2133,10 @@ function pairUi(g,re,time){const inp=[],row=(name,get,set,up,dn)=>{const w=el("d
 let szT=0;function quickCtl(B,re){let g=grp(B,t("v3view"));
   seg(g,[["card","v3card"],["scroll","v3scroll"]].map(([v,k])=>({t:t(k),on:S.mode===v,fn:()=>{if(S.mode===v)return;pause();S.mode=v;save();if(cur==="read"&&doc)openRead(docs.find(x=>x.id===doc.id)||doc);re();}})));
   if(CARD()){g.append(el("b",null,t("v3ctl")));seg(g,["flow","hand","beat"].map(v=>({t:t("v3"+v),on:CTL()===v,fn:()=>{setCtl(v);re();}})));g.append(el("p","note",t("v3"+CTL()+"S")));}
+  if(CARD()&&CTL()==="flow"){g=grp(B,t("v8how"));seg(g,[[true,"v8words"],[false,"v8sound"]].map(([v,k])=>({t:t(k),on:(S.words===true)===v,fn:()=>{setWords(v);re();}})));g.append(el("p","note",t(S.words===true?"v8wordsS":"v8soundS")));navRow(g,RI.mic,"",t("v8test"),t("v8testS"),micTest);}
   if(CARD()){g=grp(B);const st2=(k,get,fn)=>{const w=el("div","pr"),v=el("b","v7v",get()),b=el("div","bd");b.append(mk3("","−",()=>{fn(-1);v.textContent=get();}),v,mk3("","+",()=>{fn(1);v.textContent=get();}));w.append(el("b",null,t(k)),b);g.append(w);};
-    st2("v7size",sizeNm,sizeStep);if(FLOW()){st2("v7pace",paceNm,d=>setPace(PACE()+d*10));swRow(g,t("v7guide"),t("v7guideS"),S.guideW!==false,v=>{S.guideW=v;save();FL.gw=-2;if(cur==="read")tick();});}
-    swRow(g,t("showNext"),null,!!S.next,v=>{S.next=v;save();if(cur==="read")relayout();});}
-  if(!CARD()||CTL()==="beat"){g=grp(B);pairUi(g,re,true);}
+    pairUi(g,re,CTL()==="beat");if(CTL()==="flow")st2("v7pace",paceNm,d=>setPace(PACE()+d*25));st2("v7size",sizeNm,sizeStep);}
+  if(!CARD()){g=grp(B);pairUi(g,re,true);}
   if(!CARD())  slider(g,t("size"),60,200,5,()=>Math.round((S.scale||1)*100),v=>{S.scale=v/100;save();cancelAnimationFrame(szT);szT=requestAnimationFrame(()=>{if(cur==="read")relayout();});},v=>v+"%");
   g=grp(B,t("v5col"));seg(g,[["white","v5wb"],["paper","v5bw"]].map(([v,k])=>({t:t(k),on:S.theme===v&&!S.fgC&&!S.bgC,fn:()=>{Object.assign(S,{theme:v,fgC:"",bgC:""});save();if(cur==="read")applyLook();re();}})));g.append(el("p","note",t("v5colS")));
   if(CARD()){const L=innerWidth>innerHeight,k=L?"lensL":"lensP",D=el("details","xp");D.append(el("summary",null,t("v3lens")));B.append(D);g=grp(D);const d=el("div","lens"+(L?"":" pt")),now=S[k]||(S.pos==="top"?"T":"N");["N","T","L","R"].forEach(v=>{const b=mk3("l"+v+(now===v?" on":""),"",()=>{S[k]=v;save();if(cur==="read"){ctlUi();relayout();}re();});b.append(el("i"),el("span",null,t("v3l"+v)));d.append(b);});g.append(d,el("p","note",t("v3lensS")));}}
@@ -2129,8 +2147,16 @@ function shootSheet(){pause();openSheet(t("v3shoot"),B=>{let g=grp(B);
   navRow(g,'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',"",t("listT"),t("v3listS"),listSheet);
   const D=el("details","xp");D.append(el("summary",null,t("v3xp")));B.append(D);g=grp(D);
   navRow(g,I.L_palette,"",t("navLook"),t("navLookS"),lookSheet);navRow(g,RI.wand,"",t("toolsT"),t("v3toolsS"),toolsSheet);navRow(g,I.L_sliders,"",t("settings"),t("v3allS"),settingsSheet);if(S.prev7&&Object.keys(S.prev7).length)navRow(g,RI.mic,"",t("v7back"),"",old7);});}
+/* فحص السماع: تحچي من مكانك، ويگلك إذا وصل صوتك */
+function micTest(){pause();openSheet(t("v8test"),B=>{const c=el("div","card"),m=el("b",null,t("v8say")),bar=el("div","v8bar"),i=el("i"),n=el("p","note",t("v8far"));m.style.fontSize="24px";bar.append(i);c.append(m,bar,n);B.append(c);
+  FL.test=1;flStop();flStart();let T=0,ok=0,l=performance.now(),done=false;const end=()=>{FL.test=0;flStop();};
+  const f=()=>{if(!bar.isConnected||!shOpen||document.hidden){end();return;}const now=performance.now(),dt=Math.min(.5,(now-l)/1000);l=now;if(FL.live){flHear(dt);if(FL.V){T+=dt;i.style.width=(FL.talk?Math.round(FL.V.lvl*100):0)+"%";if(FL.talk&&FL.V.gap>14)ok+=dt;
+      if(!done&&ok>1.5){done=true;m.textContent=t("v8ok");n.textContent=t("v8okS");bar.classList.add("ok");}else if(!done&&T>10){m.textContent=t("v8no");n.textContent=t("v8noS");}}}
+    else if(!FL.req){m.textContent=t("v7noMic");return;}requestAnimationFrame(f);};requestAnimationFrame(f);});}
+/* أول مرة: تختار شلون يسمعك */
+function ask71(){openSheet(t("v8how"),B=>{[["v8words","v8wordsS",true],["v8sound","v8soundS",false]].forEach(([a,b,v],i)=>{const c=el("div","card");c.style.marginBottom="10px";const k=mk3(i?"btn w":"btn p w",t(a),()=>{setWords(v);closeSheet();});c.append(k,el("p","note",t(b)));B.append(c);});});}
 function new7(){openSheet(t("v7new"),B=>{[["v7n1T","v7n1"],["v7n2T","v7n2"],["v7n3T","v7n3"],["v7n4T","v7n4"]].forEach(([a,b])=>{const c=el("div","card");c.style.marginBottom="10px";c.append(el("b",null,t(a)),el("p","note",t(b)));B.append(c);});
-  const a=mk3("btn p w",t("v7ok"),()=>closeSheet()),b=mk3("btn w",t("v7back"),old7);b.style.marginTop="10px";B.append(a,b);});}
+  const a=mk3("btn p w",t("v7ok"),()=>{closeSheet();setTimeout(()=>{if(cur==="read"&&!shOpen)ask71();},350);}),b=mk3("btn w",t("v7back"),old7);b.style.marginTop="10px";B.append(a,b);});}
 function old7(){const p=S.prev7||{};Object.keys(p).forEach(k=>{if(p[k]===null)delete S[k];else S[k]=p[k];});S.flow=false;save();closeSheet();const d=docs.find(x=>x.id===(doc||{}).id)||doc;if(d)openRead(d);toast(t("v7backT"));}
 /* علگت: ارجع خطوة، خذ نفس، ونعيدها أبطأ. إذا علگت بيها مرتين تنقسم نصين */
 function rescue(){if(cur!=="read")return;if(!CARD()){mark();glide(posAt(beatAt(R.pos)-SPD()/60*5));return;}HAP();const i=R.idx;const was=R.playing||R.counting;if(R.counting)pause();retake(i);
@@ -2165,10 +2191,10 @@ Object.assign(T.ar,{v3flow:"ويا صوتي",v3flowS:"تحچي، يمشي ويا
  v7guide:"الكلمة الدليل",v7guideS:"كلمة وحدة تتلون بهدوء حتى تمشي وياها. باقي الكلام يبقى واضح",v7easy:"خذ راحتك",v7noMic:"المايك مو مسموح، فالكلام يمشي على سرعتك الي اخترتها",v7warm:"إحماء دقيقة",v7warmS:"نفس هادئ، وبعدها أصعب الجمل بسكربتك",v7set:"خلي القارئ أهدأ مني بشوية",v7setT:"صارت السرعة: {0}",v7rush:"هنا أسرعت أكثر من باقي كلامك. دوس على الجملة إذا تريد تعيدها:",
  v7new:"قارئ جديد",v7n1T:"الكلام على قد الشاشة",v7n1:"عبارة قصيرة كاملة بكل مرة، والجاية تبين جواها. إذا تريدها أكبر، دوس + يم حجم الكلام.",v7n2T:"يمشي ويا صوتك",v7n2:"راح يطلب إذن المايك. إذا سكتت أو خذيت نفس ينتظرك، وما يركض عنك.",v7n3T:"الأرقام 123 والإنجليزي واضح",v7n3:"أي رقم بسكربتك يطلع هيچ: 567.",v7n4T:"غلطت؟",v7n4:"دوس «علگت» وعيد العبارة وحدها، وكمّل. لا توقف الكاميرا.",v7ok:"تمام، نبدي",v7back:"رجّع طريقتي القديمة",v7backT:"رجعت طريقتك القديمة",secsU:"ثواني",v5w:"عدد الكلمات",v5s:"عدد الثواني",v5sum:"كل {1} تطلع {0}. يعني {2} لكل كلمة.",v5sumS:"الكلام يمشي {0} كل {1}. يعني {2} لكل كلمة.",v5col:"لون الكلام",v5wb:"أبيض على أسود",v5bw:"أسود على أبيض",v5colS:"إذا الإضاءة تنعكس على الشاشة، جرب «أسود على أبيض». وارفع سطوع الآيباد للأخير من مركز التحكم.",fullS:"لا تقطع الجملة بنصها",fullSS:"المقطع يخلص ويا نهاية الجملة، فعدد الكلمات يصير تقريبي",v3shoot:"لوحة التصوير",v3view:"طريقة العرض",v3card:"جملة جملة",v3scroll:"تمرير",v3ctl:"منو يمشّي الكلام؟",v3hand:"بإيدي",v3beat:"بالوقت",v3voice:"بصوتي",v3handS:"انت تمشّي الجمل بالريموت أو بلمسة. ما بيها وقت ولا استعجال.",v3beatS:"إنت تحدد شكد كلمة تطلع وكم ثانية تبقى، والي بعدها تجي وحدها.",v3voiceS:"يسمعك ويمشي وياك. يحتاج إنترنت ومايك، وببعض الأجهزة ما يشتغل.",v3spd:"السرعة",v3lens:"عينك هنا: وين الكاميرا؟",v3lensS:"الكلام يقرب من العدسة حتى ما يبين إنك تقرا. الطول والعرض كل واحد إله اختياره.",v3lN:"بالنص",v3lT:"فوق",v3lL:"يسار",v3lR:"يمين",
  v3listS:"انتقل لأي جملة",v3toolsS:"صوتك بالسماعة، الكاميرا، خطة الإلقاء",v3allS:"الريموت، الدرايف، الذكاء",v3stuck:"علگت",v3slow:"على مهلك، نعيدها أبطأ",v3cut:"قسمناها نصين",v3reh:"بروفة ٣٠ ثانية",v3rehS:"سجّل نفسك واعرف سرعتك",v3stop:"خلصت",v3rehU:"كلمة بالدقيقة تقريباً",v3rehFew:"الي انقرا قليل، ما يكفي حتى أحسب سرعتك. جرب تمشي جمل أكثر.",v3rehBeat:"هذي سرعة الشاشة بالبروفة. اسمع نفسك وشوف إذا لحگت وياها براحة.",v3rehFast:"أسرع من هدفك ({0}). خذ نفس بين الجمل وجرب مرة ثانية.",v3rehOk:"زين، ضمن هدفك ({0}).",v3rehN:"عدت الكلام {0} مرات، وهذا عادي بالبروفة.",v3rehPlay:"اسمع نفسك",v3rehSet:"خلّيها {0} كل {1}",v3rehAgain:"بروفة مرة ثانية",
- v3cont:"كمّل من وين وگفت",v3ready:"جاهز للتصوير",v3goon:"كمّل",v3start:"ابدأ التصوير",v3nHome:"سكربتاتي",v3nDrive:"الدرايف",v3nNew:"جديد",v3nRm:"الريموت",v3nSet:"الإعدادات",v3xp:"خيارات زايدة",v3split:"تقسيم الجمل والعد",v3splitS:"طول الجملة، العد قبل البداية",libTitle:"أهلاً، شنو نصور اليوم؟",version:"Noto 5 · كل شي محفوظ بجهازك"});
+ v3cont:"كمّل من وين وگفت",v3ready:"جاهز للتصوير",v3goon:"كمّل",v3start:"ابدأ التصوير",v3nHome:"سكربتاتي",v3nDrive:"الدرايف",v3nNew:"جديد",v3nRm:"الريموت",v3nSet:"الإعدادات",v3xp:"خيارات زايدة",v3split:"تقسيم الجمل والعد",v3splitS:"طول الجملة، العد قبل البداية",libTitle:"أهلاً، شنو نصور اليوم؟",version:"Noto 5.1 · كل شي محفوظ بجهازك"});
 Object.assign(T.en,{v3flow:"With my voice",v3flowS:"It moves while you talk and waits when you pause. Needs the mic only, works offline. Your voice is never saved or sent.",v7size:"Text size",v7pace:"Pace",v7z0:"Small",v7z1:"Medium",v7z2:"Large",v7z3:"Larger",v7z4:"Giant",v7p0:"Very calm",v7p1:"Calm",v7p2:"Natural",v7p3:"Fast",v7full:"Fill screen",v7max:"This is the largest size",
  v7guide:"Guide word",v7guideS:"One word is softly colored to pace you. The rest stays clear",v7easy:"Take your time",v7noMic:"No mic access, so text moves at your chosen pace",v7warm:"One-minute warm-up",v7warmS:"Calm breaths, then the hardest lines",v7set:"Pace me a little slower",v7setT:"Pace: {0}",v7rush:"You sped up here. Tap a line to redo it:",
- v7new:"New reader",v7n1T:"Text fills the screen",v7n1:"One short, complete phrase at a time, with the next one below it. Tap + next to text size for bigger.",v7n2T:"It follows your voice",v7n2:"It will ask for the mic. Pause or breathe and it waits.",v7n3T:"Clear numbers and English",v7n3:"Numbers always show as 567.",v7n4T:"Made a mistake?",v7n4:"Tap Stuck, repeat that phrase and go on. Keep the camera rolling.",v7ok:"Got it",v7back:"Restore my old setup",v7backT:"Old setup restored",secsU:"seconds",v5w:"How many words?",v5s:"For how many seconds?",v5sum:"{0} every {1}. That is {2} per word.",v5sumS:"Text moves {0} every {1}. That is {2} per word.",v5col:"Text color",v5wb:"White on black",v5bw:"Black on white",v5colS:"If your lights reflect on the screen, try black on white. Also turn iPad brightness all the way up in Control Center.",fullS:"Keep sentences whole",fullSS:"Parts end with the sentence, so the word count is approximate",v3shoot:"Shoot panel",v3view:"View",v3card:"Sentences",v3scroll:"Scroll",v3ctl:"Who moves the text?",v3hand:"Me",v3beat:"Timer",v3voice:"My voice",v3handS:"You move with the remote or a tap. No timer.",v3beatS:"You choose how many words show and for how many seconds. The next ones follow by themselves.",v3voiceS:"It listens and follows you. Needs internet and a mic; not on every device.",v3spd:"Speed",v3lens:"Eyes here: where is the camera?",v3lensS:"Text moves close to the lens. Portrait and landscape are saved separately.",v3lN:"Center",v3lT:"Top",v3lL:"Left",v3lR:"Right",v3listS:"Jump to any sentence",v3toolsS:"Hear yourself, camera, delivery plan",v3allS:"Remote, Drive, AI",v3stuck:"Stuck",v3slow:"Easy, once more slower",v3cut:"Split in two",v3reh:"30s rehearsal",v3rehS:"Record and learn your speed",v3stop:"Done",v3rehU:"words per minute, roughly",v3rehFew:"Too little was read to measure. Try more sentences.",v3rehBeat:"This is the screen's pace. Listen back and check you kept up comfortably.",v3rehFast:"Faster than your target ({0}). Breathe between sentences and retry.",v3rehOk:"Good, within your target ({0}).",v3rehN:"You repeated {0} times. Normal in rehearsal.",v3rehPlay:"Listen back",v3rehSet:"Set {0} every {1}",v3rehAgain:"Rehearse again",v3cont:"Continue where you stopped",v3ready:"Ready to shoot",v3goon:"Continue",v3start:"Start",v3nHome:"Scripts",v3nDrive:"Drive",v3nNew:"New",v3nRm:"Remote",v3nSet:"Settings",v3xp:"Extra options",v3split:"Sentences and countdown",v3splitS:"Sentence length, countdown",libTitle:"What are we shooting today?",version:"Noto 5 · Everything stays on your device"});
+ v7new:"New reader",v7n1T:"Text fills the screen",v7n1:"One short, complete phrase at a time, with the next one below it. Tap + next to text size for bigger.",v7n2T:"It follows your voice",v7n2:"It will ask for the mic. Pause or breathe and it waits.",v7n3T:"Clear numbers and English",v7n3:"Numbers always show as 567.",v7n4T:"Made a mistake?",v7n4:"Tap Stuck, repeat that phrase and go on. Keep the camera rolling.",v7ok:"Got it",v7back:"Restore my old setup",v7backT:"Old setup restored",secsU:"seconds",v5w:"How many words?",v5s:"For how many seconds?",v5sum:"{0} every {1}. That is {2} per word.",v5sumS:"Text moves {0} every {1}. That is {2} per word.",v5col:"Text color",v5wb:"White on black",v5bw:"Black on white",v5colS:"If your lights reflect on the screen, try black on white. Also turn iPad brightness all the way up in Control Center.",fullS:"Keep sentences whole",fullSS:"Parts end with the sentence, so the word count is approximate",v3shoot:"Shoot panel",v3view:"View",v3card:"Sentences",v3scroll:"Scroll",v3ctl:"Who moves the text?",v3hand:"Me",v3beat:"Timer",v3voice:"My voice",v3handS:"You move with the remote or a tap. No timer.",v3beatS:"You choose how many words show and for how many seconds. The next ones follow by themselves.",v3voiceS:"It listens and follows you. Needs internet and a mic; not on every device.",v3spd:"Speed",v3lens:"Eyes here: where is the camera?",v3lensS:"Text moves close to the lens. Portrait and landscape are saved separately.",v3lN:"Center",v3lT:"Top",v3lL:"Left",v3lR:"Right",v3listS:"Jump to any sentence",v3toolsS:"Hear yourself, camera, delivery plan",v3allS:"Remote, Drive, AI",v3stuck:"Stuck",v3slow:"Easy, once more slower",v3cut:"Split in two",v3reh:"30s rehearsal",v3rehS:"Record and learn your speed",v3stop:"Done",v3rehU:"words per minute, roughly",v3rehFew:"Too little was read to measure. Try more sentences.",v3rehBeat:"This is the screen's pace. Listen back and check you kept up comfortably.",v3rehFast:"Faster than your target ({0}). Breathe between sentences and retry.",v3rehOk:"Good, within your target ({0}).",v3rehN:"You repeated {0} times. Normal in rehearsal.",v3rehPlay:"Listen back",v3rehSet:"Set {0} every {1}",v3rehAgain:"Rehearse again",v3cont:"Continue where you stopped",v3ready:"Ready to shoot",v3goon:"Continue",v3start:"Start",v3nHome:"Scripts",v3nDrive:"Drive",v3nNew:"New",v3nRm:"Remote",v3nSet:"Settings",v3xp:"Extra options",v3split:"Sentences and countdown",v3splitS:"Sentence length, countdown",libTitle:"What are we shooting today?",version:"Noto 5.1 · Everything stays on your device"});
 /* ---------- الإعدادات ---------- */
 function bkBtn(label,fn){const b=el("button","bkBtn");b.innerHTML=IC(S.lang==="en"?I.chevL:I.chevR,18);b.append(el("span",null,label));b.addEventListener("click",fn);return b;}
 function subSheet(title,build){openSheet(title,B=>{B.append(bkBtn(t("settings"),settingsSheet));build(B);});}
@@ -2460,6 +2486,11 @@ async function flFloat(){const v=fl.v;if(!v||!fl.url)return;try{v.currentTime=Ma
   try{if(document.pictureInPictureEnabled&&v.requestPictureInPicture){await v.requestPictureInPicture();return;}}catch(e){}
   try{if(v.webkitSupportsPresentationMode&&v.webkitSupportsPresentationMode("picture-in-picture")){v.webkitSetPresentationMode("picture-in-picture");return;}}catch(e){}toast(t("flFly"));}
 
+Object.assign(T.ar,{v3flowS:"تحچي، يمشي وياك. تسكت، ينتظرك. وتحدد إنت كم كلمة تطلع بالكثير، والجملة الي تخلص ما تنخلط بالي بعدها.",v8w:"كلمة",v8s:"ثانية",v8z:"صغير كلش",v8max:"وصل أكبر حجم. قلل عدد الكلمات حتى يكبر أكثر",v8how:"شلون يسمعك؟",v8words:"يفهم كلماتي (أدق)",v8wordsS:"ينتقل من تگول آخر كلمة. يحتاج نت، وصوتك يروح لأبل أو گوگل حتى يفهمونه، والآيباد يطلب إذنك.",v8sound:"يسمع صوتي بس",v8soundS:"ينتقل من تسكت بعد ما تخلص. يشتغل بلا نت، وصوتك يبقى بجهازك.",v8bad:"فهم الكلمات ما اشتغل هنا، فصرت أسمع صوتك بس. جرّب تفتح نوتو من سفاري",v8net:"النت ضعيف، فصرت أسمع صوتك بس",v8test:"فحص السماع",v8testS:"احچي من مكانك وشوف إذا يوصل صوتك",v8say:"احچي هسه بصوتك العادي",v8far:"ابقى بمكان التصوير، لا تقرّب.",v8ok:"أسمعك زين ✓",v8okS:"صوتك واصل من مكانك. تگدر تبدي.",v8no:"ما دا أسمعك زين",v8noS:"قرّب الآيباد شوية، أو شيل الغطا عن المايك، أو طفّي المكيف."});
+T.ar.v7n1="إنت تحدد كم كلمة تطلع، والحجم وحده.";T.ar.v7n2="يطلب إذن المايك. تسكت أو تاخذ نفس، ينتظرك.";
+Object.assign(T.en,{v3flowS:"It moves while you talk and waits when you pause. You set how many words show.",v8w:"words",v8s:"seconds",v8z:"Tiny",v8max:"Largest size. Use fewer words for bigger text",v8how:"How should it listen?",v8words:"Understand my words",v8wordsS:"Moves on when you say the last word. Needs internet; your voice goes to Apple or Google to be recognised.",v8sound:"Just hear my voice",v8soundS:"Moves on when you pause at the end. Works offline; your voice stays on this device.",v8bad:"Word recognition is not available here, so I am only hearing your voice. Try Noto in Safari",v8net:"Weak internet, so I am only hearing your voice",v8test:"Mic check",v8testS:"Talk from where you sit and see if it hears you",v8say:"Talk now in your normal voice",v8far:"Stay where you film.",v8ok:"I hear you well ✓",v8okS:"You can start.",v8no:"I can't hear you well",v8noS:"Move the iPad closer or reduce noise."});
+T.en.v7n1="You choose how many words show; size is separate.";
+T.ar.v7n4="ارجع بزر الرجوع وعيد العبارة، وكمّل. لا توقف الكاميرا.";T.en.v7n4="Tap back, repeat the phrase and go on. Keep the camera rolling.";
 /* ---------- البداية: نرجع لنفس المكان ---------- */
 (function boot(){applyLang();renderLib();const ss=N.get("sess",null);
   if(ss&&ss.id){const d=docs.find(x=>x.id===ss.id);if(d){if(ss.v==="read"){openRead(d);return;}if(ss.v==="edit"){openEdit(d);return;}}}show("lib");})();
