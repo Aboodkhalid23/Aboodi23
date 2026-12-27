@@ -460,7 +460,7 @@ details.xp{margin-top:16px}details.xp summary{min-height:52px;display:flex;align
 #read #cardV{padding:calc(var(--sat) + 10px) max(2.5%,var(--sar)) calc(var(--sab) + 10px) max(2.5%,var(--sal));gap:4px;transition:scale .3s ease,translate .3s ease}
 #read.tight:not(.hid) #cardV{scale:.76}#read.shB:not(.hid) #cardV,#read.shB #cardV{scale:none;translate:none}
 #sBox{position:relative}.sPrb{margin:0;width:100%;text-align:center;text-wrap:balance;word-break:keep-all;overflow-wrap:normal;padding-block:.16em}
-#sTxt .en{unicode-bidi:isolate;letter-spacing:.01em}#sTxt .w{transition:color .22s}#sTxt .w.now{color:#A9BFE3}#read.lt #sTxt .w.now{color:#2F4F8A}
+#sTxt .en{unicode-bidi:isolate;letter-spacing:.01em}#sTxt .w{transition:color .22s;white-space:nowrap}#sTxt .w.now{color:#A9BFE3}#read.lt #sTxt .w.now{color:#2F4F8A}
 #read .sNext{flex:none;max-width:94%;line-height:1.6;color:color-mix(in srgb,var(--tfg) 66%,var(--tbg));opacity:1}
 #flTip{position:absolute;left:50%;bottom:calc(var(--sab) + 14px);transform:translateX(-50%);z-index:5;padding:8px 22px;border-radius:99px;background:#CBD3E0;color:#1d1406;font:800 22px/1.5 var(--ui);opacity:0;transition:opacity .4s;pointer-events:none}#flTip.on{opacity:1}
 #read.shO .rPanel{display:none}
@@ -960,6 +960,15 @@ function estimate(text){const s=parse(text);if(S.mode==="scroll")return wc(s.map
 let docs=LS.get("recent",[]);
 function putDocs(){if(LS.set("recent",docs))return true;toast(t("saveFull"));return false;}
 function saveDoc(d){d.at=Date.now();docs=docs.filter(r=>r.id!==d.id);docs.unshift({id:d.id,title:d.title,text:d.text,src:d.src,at:d.at,gid:d.gid,gk:d.gk,dm:d.dm,bh:d.bh,multi:d.multi});return putDocs();}
+/* النسخ القبل ٦٫١ چانت تحط فراغ داخل الكلمة يم الشدة من تقرا PDF («شغّ ال»). نرجّع نلزگها بالسكربتات المحفوظة، وما نلمس الكلمات الي شدتها بآخرها فعلاً («كلّ يوم») */
+const SH_END=/^(?:[وفبلك]?(?:ال)?|ه?ال|[وف]?[يتنأا])(?:كل|بس|حق|ظل|ضل|ان|هو|هي|اي|رب|صح|حب|مر|خط|سر|ضد|حد|جد|شك|رد|عم|ام|سن|فن|كف|لص|حس|دگ|دز|طب|شد|سد|عد|مد|تم|ثم|لم|هم|خل|حل|محل|اقل|مهم|خاص|عام|مستمر|حار|جاف|شاب|لازم|لكن|كان|اهم|اشد|اخف|احب|لف|رن|جر|شر|حر|بر|ضم|شم|صف|خف|قل|دل|ذل|مل|هز|نص|قص|غش|رش|فك|سب|صب|جن|ظن|فذ|لذ|علي|الي|في|عربي|نبي|قوي)$/;
+const SH_NEXT=/^(?:من|عن|في|ما|لا|لو|هو|هي|هم|يا|اي|او|ام|ان|كل|بس|شي|يوم|مرة|هاي|هذا|هذي|اكو|ماكو|راح|جان|چان|اني|آني|انت|احنا|ويا|ويه|حتى|بعد|قبل|على|الى|اذا|لان|واحد|ناس|هسه|هنا|بيه|بيها|شنو|ليش|وين|مو|هم|نا|احد|ده|دا|قد)$/;
+function healWords(x){if(!/[\u064B-\u0652]/.test(x))return x;const br=w=>w.replace(/[^\u0621-\u064A\u067E\u0686\u06A4\u06AF]/g,""),nz=w=>br(w).replace(/[أإآ]/g,"ا"),AW=/^[\u0621-\u0652\u067E\u0686\u06A4\u06AF]+$/;
+  return x.split("\n").map((l,_,all)=>{const w=l.split(" "),o=[];const alone=f=>{let n=0;for(const q of all){const v=q.split(" ");for(let k=0;k<v.length;k++)if(br(v[k])===f&&!(k&&/\u0651$/.test(v[k-1]))&&++n)return true;}return false;};
+    for(const v of w){const p=o[o.length-1],f=br(v);if(p&&f&&/[\u064B-\u0652]$/.test(p)&&AW.test(p.replace(/^[«"(]+/,""))&&AW.test(v.replace(/[.,،؛:!؟?…»")]+$/,""))){const s=br(p),sh=/\u0651$/.test(p);
+        if(s.length===1&&s!=="و"||sh&&(f==="ال"||f.length===1&&f!=="و"||s.length>1&&f.length<=5&&!/^ال/.test(f)&&!SH_END.test(nz(p))&&!SH_NEXT.test(nz(v))&&!alone(f))){o[o.length-1]=p+v;continue;}}
+      if(p&&f.length===1&&/\u0651/.test(v)&&f!=="و"&&br(p).length>1){o[o.length-1]=p+v;continue;}o.push(v);}
+    return o.join(" ");}).join("\n");}
 function delDoc(id){docs=docs.filter(r=>r.id!==id);const ok=putDocs();["pos_","wp_","spos_","take_","pron_"].forEach(k=>N.del(k+id));return ok;}
 let doc=null;
 function show(v){const pv=cur;cur=v;if(pv!==v&&$(v)){const e=$(v);e.classList.remove("pushF","pushB");void e.offsetWidth;e.classList.add(v==="lib"?"pushB":"pushF");setTimeout(()=>e.classList.remove("pushF","pushB"),450);}["lib","edit","read"].forEach(s=>$(s).hidden=s!==v);closeSheet();window.__notoReading=v==="read";document.body.classList.toggle("reading",v==="read");
@@ -1086,9 +1095,15 @@ function loadPdfjs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
 const PDF_FIX={"\u06BE":"\u0647","\u06D5":"\u0647"," (?=[\u064B-\u0652])":"","\u06CC":"\u064A","\u06A9":"\u0643","\u06C1":"\u0647","\u06D2":"\u064A","\u0649(?=[\u0621-\u064A])":"\u064A"};
 function pdfNorm(x){x=x.normalize("NFKC");for(const k in PDF_FIX)x=x.replace(new RegExp(k,"g"),PDF_FIX[k]);return x.replace(/([.!؟?:،,]+)([\u064B-\u0652]+)/g,"$2$1").replace(/[ \t]+/g," ").trim();}
 const AR_RE=/[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
-function pdfLine(items){const rtl=items.some(i=>AR_RE.test(i.s));items=items.filter(i=>i.s);if(!items.length)return "";
+function pdfLine(items){const rtl=items.some(i=>AR_RE.test(i.s));items=items.filter(i=>i.s);
+  /* فراغ وهمي: قارئ PDF يحط مسافة عرضها صفر يم الشدة والحركات، فچانت الكلمة تنگص («شغّ ال» بدل «شغّال»). المسافة الحقيقية نعرفها من الفراغ بين الحروف تحت */
+  items=items.filter(i=>!(/^\s+$/.test(i.s)&&i.w<i.fs*.08));if(!items.length)return "";
   /* الحركات (الشدة والتنوين) نلزگها بالحرف الي هي فوگه بالضبط */
-  const MK=/^[\u064B-\u065F\u0670\uFE70-\uFE7F\uFC5E-\uFC63]+$/;const marks=items.filter(i=>MK.test(i.s));if(marks.length){items=items.filter(i=>!MK.test(i.s));for(const m of marks){const c=m.x+m.w/2;let best=null,bd=1e9;for(const b of items){const d=c<b.x?b.x-c:c>b.x+b.w?c-b.x-b.w:0;if(d<bd){bd=d;best=b;}}if(best&&bd<m.fs){if(best.s.length>1&&rtl){const k=Math.max(0,Math.min(best.s.length-1,Math.floor((best.x+best.w-c)/best.w*best.s.length)));best.s=best.s.slice(0,k+1)+m.s+best.s.slice(k+1);}else best.s+=m.s;}else items.push(m);}}
+  const MK=/^\s*[\u064B-\u065F\u0670\uFE70-\uFE7F\uFC5E-\uFC63]+$/;const marks=items.filter(i=>MK.test(i.s));if(marks.length){
+    /* بالسطر العربي الحركة تجي بالملف قبل حرفها مباشرة، فهذا أدق من المكان (الشدة ترسم على الحافة وتروح للحرف الغلط) */
+    if(rtl)marks.forEach(m=>{const b=items.slice(items.indexOf(m)+1).find(i=>i.s.trim()&&i.s!=="\u0000"&&!MK.test(i.s));if(b&&AR_RE.test(b.s)&&m.x>=b.x-b.fs*.08&&m.x<b.x+b.w-.3)m.b=b;});
+    items=items.filter(i=>!MK.test(i.s));for(const m of marks){m.s=m.s.trim();if(m.b){const s=m.b.s.normalize("NFKC"),a=/ل[اأإآ]$/.test(s)&&m.b.s.length===1&&!/\u064B/.test(m.s)?s.length-1:s.length;m.b.s=s.slice(0,a)+m.s+s.slice(a);continue;}
+    const c=m.x+m.w/2;let best=null,bd=1e9;for(const b of items){const d=c<b.x?b.x-c:c>b.x+b.w?c-b.x-b.w:0;if(d<bd){bd=d;best=b;}}if(best&&bd<m.fs){if(best.s.length>1&&rtl){const k=Math.max(0,Math.min(best.s.length-1,Math.floor((best.x+best.w-c)/best.w*best.s.length)));best.s=best.s.slice(0,k+1)+m.s+best.s.slice(k+1);}else best.s+=m.s;}else items.push(m);}}
   items.sort((a,b)=>rtl?(b.x-a.x):(a.x-b.x));
   /* مسافة بين الكلمات: إذا الفراغ بين حرفين أكبر من خُمس حجم الخط */
   const seq=[];for(let k=0;k<items.length;k++){const it=items[k],pv=items[k-1];if(pv){const gap=rtl?pv.x-(it.x+it.w):it.x-(pv.x+pv.w);if(gap>it.fs*.18&&!/\s$/.test(pv.s)&&!/^\s/.test(it.s))seq.push({s:" ",ltr:false});}seq.push({s:it.s,ltr:rtl&&!AR_RE.test(it.s)&&/[0-9A-Za-z٠-٩]/.test(it.s)});}
@@ -2554,6 +2569,7 @@ Object.assign(T.en,{version:"Noto 6 · Everything stays on your device",size:"Te
  n6rec:"While filming",n6recS:"Focus, countdown, time left",n6before:"Before filming",n6link:"Connections",n6moreS:"Backup, reading marks"});
 T.en.v7n1="You choose how many words show; size is separate.";
 T.ar.v7n4="ارجع بزر الرجوع وعيد العبارة، وكمّل. لا توقف الكاميرا.";T.en.v7n4="Tap back, repeat the phrase and go on. Keep the camera rolling.";
+if(N.get("healed",0)<61){let ch=0;docs.forEach(d=>{if(!d||typeof d.text!=="string"||!/^(file|drive)$/.test(d.src||""))return;const x=healWords(d.text);if(x!==d.text){const same=d.bh&&hsh(d.text)===d.bh;d.text=x;if(same){d.bh=hsh(x);d.dm=0;}ch++;}});N.del("pf");if(!ch||putDocs())N.set("healed",61);}
 /* ---------- البداية: نرجع لنفس المكان ---------- */
 (function boot(){applyLang();renderLib();const ss=N.get("sess",null);
   if(ss&&ss.id){const d=docs.find(x=>x.id===ss.id);if(d){if(ss.v==="read"){openRead(d);return;}if(ss.v==="edit"){openEdit(d);return;}}}show("lib");})();
