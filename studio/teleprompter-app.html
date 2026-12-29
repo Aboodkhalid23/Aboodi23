@@ -135,8 +135,7 @@ a.btn{color:var(--fg)}
 #scrollV{touch-action:none;position:absolute;inset:0;overflow:hidden;--gy:36%}
 #scrollTxt{position:absolute;left:0;right:0;top:0;margin:0 auto;will-change:transform;padding:0 5% 75vh}
 #scrollTxt p{margin:0 0 .5em}
-.csl{display:none!important}#read.cs .csl{display:flex!important}#scrollTxt .cb{margin:0 0 .6em;text-align:center;opacity:0}#scrollTxt .cr{display:flex;justify-content:center;align-items:center;white-space:nowrap}#scrollTxt .cr>span{flex:none}
-#csDot{position:absolute;left:50%;width:16px;height:16px;border-radius:50%;background:var(--tfg);opacity:0;transform:translate(-50%,-50%);transition:opacity .35s;pointer-events:none}#csDot.on{opacity:.45}
+.csl{display:none!important}#read.cs .csl{display:flex!important}#scrollTxt .cb{margin:0;text-align:center;visibility:hidden}#read.cs #scrollV{-webkit-mask-image:var(--wm);mask-image:var(--wm)}#scrollTxt .cr{display:flex;justify-content:center;align-items:center;white-space:nowrap;height:var(--ch,auto);line-height:1}#scrollTxt .cr>span{flex:none}
 #read.cs .rStage{position:absolute;inset:0;z-index:0}#read.cs.calm #rProg,#read.cs.calm #tally{opacity:0}
 #scrollTxt .sec{font-family:var(--ui);font-size:.36em;color:var(--amber);font-weight:700;margin:.6em 0 .2em}
 #gBox{position:absolute;left:max(3%,var(--sal));right:max(3%,var(--sar));border:2px solid var(--acc2);border-radius:18px;pointer-events:none;z-index:2}
@@ -615,6 +614,7 @@ if(!S.v72){Object.assign(S,{v72:1,exact:true,measure:"mid",pos:"mid",lensL:"N",l
 if(!S.v73){Object.assign(S,{v73:1,csOn:true,csN:3,csU:"line",csP:100,csR:1.2,csMic:true,csBack:true,csOff:0,new73:N.get("set",null)?1:0});try{N.set("set",S);}catch(e){}}
 /* ٧.١: بالثواني وبلا مايك */
 if(!S.v74){Object.assign(S,{v74:1,csN:S.csN>0&&S.csN<=8?S.csN:2,csW:3,csS:5,csR:0,csMic:false,csZ:0,new74:N.get("set",null)?1:0});delete S.new73;try{N.set("set",S);}catch(e){}}
+if(!S.v75){S.v75=1;S.new74=N.get("set",null)?1:0;try{N.set("set",S);}catch(e){}}
 const save=()=>N.set("set",S);
 
 /* ---------- اللغات ---------- */
@@ -968,7 +968,7 @@ const wWt=w=>{const d=(w.match(/\d/g)||[]).length,n=(w.match(/[\p{L}]/gu)||[]).l
 const sWt=s=>{if(s.wk!==s.t){s.wk=s.t;s.wl=s.t.split(/\s+/).map(wWt);s.wt=s.wl.reduce((a,b)=>a+b,0)||1;}return s;};
 function dur(i,arr){const s=(arr||SENT)[i];if(!s)return TW();
   if(FLOW())return Math.max(.6,sWt(s).wt*60/(arr?PACE():flP())/(!arr&&R.slow&&R.slow[i]||1))+((!arr&&R.extra[i])||0);return Math.max(.4,(s.sp||S.exact===false?s.w/NW():1)*TW()/(!arr&&R.slow&&R.slow[i]||1))+((!arr&&R.extra[i])||0);}
-function estimate(text){const s=parse(text);if(S.mode==="scroll"){const n=wc(s.map(x=>x.t).join(" "));return CALM()?Math.ceil(n/(csN()*csW()))*(csS()+csR()):n/SPD()*60;}let x=0;for(let i=0;i<s.length;i++)x+=dur(i,s);return x;}
+function estimate(text){const s=parse(text);if(S.mode==="scroll"){const n=wc(s.map(x=>x.t).join(" "));return CALM()?Math.ceil(n/csW())*csLT()+(csR()?s.filter(x=>CSEND.test(x.t.trim())).length*csR():0):n/SPD()*60;}let x=0;for(let i=0;i<s.length;i++)x+=dur(i,s);return x;}
 
 /* ---------- سكريبتاتك ---------- */
 let docs=LS.get("recent",[]);
@@ -1667,7 +1667,7 @@ function loop(ts){raf=requestAnimationFrame(loop);const dt=last?Math.min(CARD()?
   if(R.playing&&!R.counting){R.clock+=dt;$("rTime").textContent=mmss(R.clock);
     if(CARD()&&R.moodT>0){R.moodT-=dt;if(R.moodT<=0){R.moodT=0;$("mood").hidden=true;}tick();return;}
     if(CARD()){R.t+=dt;const du=dur(R.idx);if(vfDrives()){vfTick();}else if(S.voice&&!BOOK()&&!FLOW()){R.t-=dt;}else if(FLOW()){R.t-=dt;flHear(dt);flStep(dt);if(!R.playing)return;}else if(R.t>=du){if(R.idx<SENT.length-1){const ov=Math.min(1,R.t-du);go(R.idx+1,true);R.t=ov;}else{R.t=du;pause();finish();return;}}tick();rmWaitUi();}
-    else if(CALM()){csStep(dt);if(!R.playing)return;csEase(dt);renderScroll();}
+    else if(CALM()){csStep(dt);if(!R.playing)return;renderScroll();}
     else{if(R.hold>0){R.hold-=dt;return;}if(R.drag)return;R.vel=Math.min(1,R.vel+dt*1.2);R.beat+=dt*SPD()/60*R.vel;R.pos+=(posAt(R.beat)-R.pos)*Math.min(1,dt*7);
       while(R.stops&&R.si<R.stops.length&&R.pos>=R.stops[R.si].y){const st=R.stops[R.si++];if(st.k==="end"){R.hold=.6;R.vel=0;}else{R.pos=st.y;renderScroll();pause();toast(t("secPaused",st.name));return;}}
       if(R.beat>=R.LM[R.LM.length-1].b+R.lastW){R.pos=R.max;renderScroll();pause();finish();return;}renderScroll();}}
@@ -1680,7 +1680,7 @@ function finish(){R.fin=true;savePos();const avg=VF.tot>8&&VF.first!=null&&R.clo
     if(FL.hist.length>=4){const m=FL.hist.reduce((a,x)=>a+x.v,0)/FL.hist.length;r(t("yourSpd"),t("wpm",Math.round(m)));const q=FL.hist.filter(x=>x.v>m*1.25&&SENT[x.i]&&SENT[x.i].w>3).sort((a,b)=>b.v-a.v).slice(0,3);
       if(q.length){B.append(el("p","note",t("v7rush")));q.forEach(x=>{const b=el("button","opt",SENT[x.i].t);b.dir="auto";b.addEventListener("click",()=>{closeSheet();go(x.i);});B.append(b);});}}
     if(R.marks.length&&CARD()){B.append(el("p","note",t("whereBack")));R.marks.forEach(m=>{const b=el("button","opt",mmss(m.at)+" · "+t("sentN",m.i+1));b.append(el("small",null,(SENT[m.i]||{}).t||""));b.addEventListener("click",()=>{closeSheet();go(m.i);});B.append(b);});}
-    const a=el("button","btn p w",t("restart"));a.style.marginTop="14px";a.addEventListener("click",()=>{closeSheet();R.clock=0;FL.hist=[];FL.ema=0;R.marks=[];R.cuts=[];R.cs={};spdReset();$("rTime").textContent="00:00";if(CARD())go(0);else{R.pos=R.min;syncStops();renderScroll();}});B.append(a);
+    const a=el("button","btn p w",t("restart"));a.style.marginTop="14px";a.addEventListener("click",()=>{closeSheet();R.clock=0;FL.hist=[];FL.ema=0;R.marks=[];R.cuts=[];R.cs={};spdReset();$("rTime").textContent="00:00";if(CARD())go(0);else{if(CALM())csZero();R.pos=R.min;syncStops();renderScroll();}});B.append(a);
     const b2=el("button","btn w",t("toLib"));b2.style.marginTop="8px";b2.addEventListener("click",()=>{closeSheet();closeRead();});B.append(b2);});}
 function closeRead(){if(R.sess&&doc){pracAdd((Date.now()-R.sess.t0)/1000,R.sess.seen.size);R.sess=null;}pause();flStop();dafStop(true);selfStop();if(sf.on)selfieClose(true);try{wake&&wake.release();}catch(e){}wake=null;nsOff();savePos();doc=null;show("lib");renderLib();}
 $("rClose").addEventListener("click",closeRead);$("rCam").addEventListener("click",()=>{pause();camSheet();});$("rSet").addEventListener("click",()=>shootSheet());
@@ -1690,13 +1690,13 @@ $("pPlay").addEventListener("click",toggle);
 $("pFirst").addEventListener("click",()=>{if(CARD())prev();else paraJump(-1);});
 $("pLast").addEventListener("click",()=>{if(CARD())next();else paraJump(1);});
 $("pBack").addEventListener("click",()=>{if(!CARD())rescue();});
-$("pFwd").addEventListener("click",()=>{if(CARD()){R.extra[R.idx]=(R.extra[R.idx]||0)+5;tick();toast(t("plus5Toast"));}else if(CALM())csGo(CS.i+1);else glide(posAt(beatAt(R.pos)+SPD()/12));});
+$("pFwd").addEventListener("click",()=>{if(CARD()){R.extra[R.idx]=(R.extra[R.idx]||0)+5;tick();toast(t("plus5Toast"));}else if(CALM())csGo(csAt()+1);else glide(posAt(beatAt(R.pos)+SPD()/12));});
 /* بوضع «بإيدي» الأزرار تختفي: نص الشاشة يقلب العبارة، وفوگ أو جوه يطلّع الأزرار */
 const midY=y=>y>innerHeight*.16&&y<innerHeight*.82;
 let px=null,py=0,pt=0,pp=0,wasHid=false;
 $("rStage").addEventListener("pointerdown",e=>{wasHid=$("read").classList.contains("hid");if(PZ.d){px=null;return;}px=e.clientX;py=e.clientY;pt=performance.now();pp=R.pos;R.drag=false;if(!(BOOK()&&wasHid&&midY(e.clientY)))wakeUi();});
 $("rStage").addEventListener("pointercancel",()=>{px=null;if(R.drag){R.drag=false;if(!CARD()){syncStops();savePos();}}});
-$("rStage").addEventListener("pointermove",e=>{if(px===null||PZ.d||CARD())return;const dy=e.clientY-py;if(R.drag||Math.abs(dy)>8){R.drag=true;R.anim=null;R.pos=Math.max(R.min,Math.min(R.max,pp-dy));renderScroll();}});
+$("rStage").addEventListener("pointermove",e=>{if(px===null||PZ.d||CARD())return;const dy=e.clientY-py;if(R.drag||Math.abs(dy)>8){R.drag=true;if(CALM())csZero();R.anim=null;R.pos=Math.max(R.min,Math.min(R.max,pp-dy));renderScroll();}});
 $("rStage").addEventListener("pointerup",e=>{if(px===null)return;const dx=e.clientX-px,dy=e.clientY-py;px=null;
   if(!CARD()){if(R.drag){R.drag=false;syncStops();savePos();return;}if(Math.abs(dx)<12&&Math.abs(dy)<12&&!wasHid)toggle();return;}
 });
@@ -1731,7 +1731,7 @@ function rmWaitUi(force){const x=$("rmWait");if(!x)return;const on=cur==="read"&
 const BOOK=()=>CARD()&&S.book!==false;
 function bookHalt(){if(R.playing||R.counting)pause();}
 function rmAuto(){}
-function rmNext(){if(cur!=="read")return;if(CALM()){csGo(CS.i+1);return;}if(!CARD()){glide(R.pos+R.lineH*2);return;}HAP();
+function rmNext(){if(cur!=="read")return;if(CALM()){csGo(csAt()+1);return;}if(!CARD()){glide(R.pos+R.lineH*2);return;}HAP();
   if(BOOK()){bookHalt();if(R.idx<SENT.length-1){go(R.idx+1);R.t=0;rmFx("⏭");}else{rmFx("🏁");}return;}
   /* ضغطتين بسرعة = عيد الجملة الي چنت بيها، ثلاث = الجملة الي قبلها (حتى لو ريموتك بيه زر واحد بس) */
   const now=performance.now();if(RM.np&&now-RM.npT<600){RM.np++;RM.npT=now;const k=Math.max(0,RM.base-(RM.np-2));go(k,true);R.t=0;showSent();if(!R.playing&&!R.counting)play();rmFx(RM.np===2?"🔁":"⏮");return;}
@@ -1773,7 +1773,7 @@ function rmDo(a){if(cur!=="read")return;const card=CARD();
   if(a==="stop"||a==="toggle"){rmStop();return;}
   if(a==="play"){if(!R.playing&&!R.counting){HAP();if(card&&R.t>=dur(R.idx)-.05&&R.idx<SENT.length-1)go(R.idx+1,true);play();rmFx("▶");}else if(card&&S.rmHold&&R.t>=dur(R.idx)-.01)rmNext();return;}
   if(a==="pause"){if(R.playing||R.counting){HAP();pause();rmFx("⏸");}return;}
-  if(CALM()){if(a==="back")csBack();else csGo(CS.i+(a==="up"?-1:1));return;}
+  if(CALM()){if(a==="back")csBack();else csGo(csAt()+(a==="up"?-1:1));return;}
   if(!card){HAP();const k={next:2,back:-2,down:4,up:-4}[a]||0;glide(R.pos+R.lineH*k);return;}
   rmAuto();if(a==="next"||a==="down")rmNext();else rmBack();}
 let rmWh=0,rmWhT=0;window.addEventListener("wheel",e=>{const d0=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX;rmLog("🖱️ "+t("sgWh")+" "+Math.round(e.deltaX)+","+Math.round(e.deltaY));
@@ -2086,7 +2086,7 @@ function buildScroll(){
   R.stops=stops.sort((a,b)=>a.y-b.y);syncStops();
   const g=$("gBox");g.hidden=!S.box;g.style.top=(gy-R.lineH*.08)+"px";g.style.height=(R.lineH*1.08)+"px";
 }
-function renderScroll(){if(CALM())csRender();progUi();$("rCount").textContent=S.showLeft?t("left2",mmss(leftTime())):"";$("scrollTxt").style.transform="translate3d(0,"+(-R.pos).toFixed(1)+"px,0)";$("tally").querySelector("i").style.width=(frac()*100)+"%";if(sf.on)selfieTick();}
+function renderScroll(){if(CALM())csRender();progUi();$("rCount").textContent=S.showLeft?t("left2",mmss(leftTime())):"";$("scrollTxt").style.transform="translate3d(0,"+(-R.pos).toFixed(2)+"px,0)";$("tally").querySelector("i").style.width=(frac()*100)+"%";if(sf.on)selfieTick();}
 /* خريطة الأسطر: كل سطر ياخذ وقته حسب عدد كلماته هو، مو معدل النص كله */
 function lineMap(B,gy){const L=[];B.querySelectorAll("p span").forEach(sp=>{const nd=sp.firstChild;if(!nd)return;const x=nd.data,re=/\S+/g,rg=document.createRange();let m;while((m=re.exec(x))){rg.setStart(nd,m.index);rg.setEnd(nd,m.index+m[0].length);const q=rg.getClientRects()[0];if(!q)continue;const y=q.top+q.height/2,l=L[L.length-1],e=1;if(l&&Math.abs(l.c-y)<R.lineH*.5){l.w+=e;l.n++;}else L.push({c:y,w:e,n:1});}});
   const c0=L.length?L[0].c:0;let b=0;L.forEach(l=>{l.y=Math.min(R.max,R.min+l.c-c0);l.b=b;b+=l.w;});R.lastW=L.length?L[L.length-1].w:1;R.LM=L.length?L:[{y:R.min,b:0,w:1}];}
@@ -2095,73 +2095,77 @@ function posAt(b){const L=R.LM;if(!L)return R.pos;if(b<=0)return L[0].y;for(let 
 function beatAt(y){const L=R.LM;if(!L)return 0;for(let i=0;i<L.length-1;i++)if(y<L[i+1].y)return L[i].b+(L[i+1].b-L[i].b)*Math.max(0,y-L[i].y)/Math.max(1,L[i+1].y-L[i].y);return L[L.length-1].b;}
 function syncStops(){if(CALM()){csSync();return;}R.beat=beatAt(R.pos);if(!R.stops)return;const i=R.stops.findIndex(x=>x.y>R.pos+1);R.si=i<0?R.stops.length:i;}
 function glide(y){y=Math.max(R.min,Math.min(R.max,y));if(R.playing){R.pos=y;R.anim=null;R.hold=0;syncStops();renderScroll();}else R.anim={a:R.pos,b:y,t0:performance.now()};wakeUi();}
-function paraJump(d){if(CALM()){csGo(CS.i+(d<0?-1:1));return;}const B=$("scrollTxt"),gy=parseFloat(B.style.paddingTop)||0;const ps=[...B.querySelectorAll("p")].map(c=>c.offsetTop-gy);
+function paraJump(d){if(CALM()){csGo(csAt()+(d<0?-1:1)*csN());return;}const B=$("scrollTxt"),gy=parseFloat(B.style.paddingTop)||0;const ps=[...B.querySelectorAll("p")].map(c=>c.offsetTop-gy);
   let tg;if(d<0){mark();const b=ps.filter(y=>y<R.pos-5);tg=b.length?b[b.length-1]:R.min;}else{tg=ps.find(y=>y>R.pos+5);if(tg==null)tg=R.max;}glide(tg);}
 if(window.ResizeObserver)new ResizeObserver(()=>{if(cur==="read")relayout();}).observe($("rStage"));
 
-/* ---------- تمرير بالثواني: إنت تحدد كم سطر، وكم كلمة بالسطر، وكل كم ثانية، والحجم. الدفعة تطلع بنص الشاشة، ومن يخلص وقتها تجي الي بعدها ---------- */
+/* ---------- تمرير بالثواني: الكلام يصعد من جوه لفوگ بسرعة ثابتة داخل شباك بنص الشاشة. إنت تحدد كم سطر بالشباك، وكم كلمة بالسطر، وكل سطر كم ثانية ياخذ حتى يعبر الشباك ---------- */
 function CALM(){return S.mode==="scroll"&&S.csOn!==false;}
 const cl=(v,a,b,d)=>{v=+v;return Number.isFinite(v)?Math.max(a,Math.min(b,v)):d;};
-const csN=()=>Math.round(cl(S.csN,1,8,2)),csW=()=>Math.round(cl(S.csW,1,12,3)),csS=()=>cl(S.csS,1,120,5),csR=()=>cl(S.csR,0,6,0),csP=()=>csN()*csW()*60/(csS()+csR());
+const csN=()=>Math.round(cl(S.csN,1,8,2)),csW=()=>Math.round(cl(S.csW,1,12,3)),csS=()=>cl(S.csS,1,120,5),csR=()=>cl(S.csR,0,6,0),csP=()=>csN()*csW()*60/csS(),csLT=()=>csS()/csN();
+const CSEND=/[.!?؟…]["»”)\]]*$/,CSMID=/[.!?؟…]["»”)\]]*(\s|$)/;
 /* المايك مطفي إلا إذا إنت شغّلته */
 const MICS=()=>FLOW()||CALM()&&S.csMic===true;
-/* L: الدفعات (كل دفعة = الأسطر الي تطلع سوا). z: الحجم الفعلي ٪، mw/mh: أكبر خط يدخل بالعرض وبالطول */
-const CS={mic:false,L:[],i:0,w:0,t:0,rest:0,rt:1,wt:0,z:100,fs:0,mw:0,mh:0,base:100,lit:new Map(),at:{}};
+/* L: الأسطر. i: السطر الي بنص الشباك. v: السرعة 0..1. to: مكان نروح له بنعومة. rest: وقفة النفس. z: الحجم الفعلي ٪، mw/mh: أكبر خط يدخل بالعرض وبالطول */
+const CS={mic:false,L:[],i:0,w:0,v:0,to:null,rest:0,wt:0,br:-1,z:100,fs:0,mw:0,mh:0,base:100,lit:new Map(),at:{}};
 const CSW=/[\p{L}\p{N}]/u;
 function csOpen(){const n=wc(SENT.map(x=>x.t).join(" "));let w=N.get("cpos_"+doc.id,null);if(w==null){const k=N.get("spos_"+doc.id,0);w=k>=.99?0:Math.round(k*n);}Object.assign(CS,{w:Math.max(0,Math.min(n-1,w)),at:{},mic:false,pb:-1});csZero();}
-function csZero(){CS.t=0;CS.rest=0;}
+function csZero(){CS.v=0;CS.rest=0;CS.to=null;CS.br=-1;}
 function csBuild(){
   const V=$("scrollV"),B=$("scrollTxt"),box=$("rStage").getBoundingClientRect(),sw=box.width||800,sh=innerHeight,land=sw>sh,NL=csN(),NWD=csW();
-  let dot=$("csDot");if(!dot){dot=el("i");dot.id="csDot";V.append(dot);}
   const col=sw*.95,off=+S.csOff||0,auto=sw*((land?{narrow:.45,mid:.62,wide:.92}:{narrow:.68,mid:.86,wide:.94})[S.measure]||.8),lh=S.lead==="comfy"?1.55:S.lead==="wide"?1.75:1.38,cy=sh*(.5+off)-box.top,room=sh*(1-2*Math.abs(off))*.9;
   B.replaceChildren();B.classList.add("nt");clearTimeout(CS.nt);CS.nt=setTimeout(()=>B.classList.remove("nt"),80);B.dir=RTL()?"rtl":"ltr";
   Object.assign(B.style,{paddingTop:"0px",paddingBottom:"0px",paddingLeft:"0px",paddingRight:"0px",maxWidth:"none",width:sw+"px",lineHeight:lh,fontSize:"100px"});
   /* الكلمات: الشارطة والرموز الوحدها تلزگ بالي قبلها، وما تنحسب كلمة */
   const W=[];let b=0;SENT.forEach((s,k)=>s.t.split(/\s+/).filter(Boolean).forEach(w=>{const p=W[W.length-1];if(!CSW.test(w)&&p&&p.sec===s.sec){if(w.length<4)p.w+=" "+w;p.n++;}else W.push({w:CSW.test(w)||w.length<4?w:w.slice(0,3),k,sec:s.sec,b,n:1});b++;}));
-  const P=[];W.forEach(x=>{let p=P[P.length-1];if(!p||p.sec!==x.sec||p.W.length>=NL*NWD)P.push(p={sec:x.sec,W:[]});p.W.push(x);});
+  const P=[];W.forEach(x=>{let p=P[P.length-1];if(!p||p.sec!==x.sec||p.W.length>=NWD)P.push(p={sec:x.sec,W:[]});p.W.push(x);});
   const ls=[];CS.lit.clear();CS.L=P.map((p,P0)=>{const e=el("p","cb"),R0=[];for(let j=0;j<p.W.length;j+=NWD){const r=el("span","cr"),i=el("span",null,p.W.slice(j,j+NWD).map(x=>x.w).join(" "));r.append(i);e.append(r);R0.push(i.textContent);ls.push({r,i,p:P0,w:0});}B.append(e);
     return {e,t:R0.join(" "),k:p.W[0].k,sec:p.sec,b:p.W[0].b,w:p.W.reduce((a,x)=>a+x.n,0)};});
   /* الحجم: نقيس الأسطر كلها، ونحسب على السطر العادي. السطر الشاذ (رابط أو كلمة طويلة كلش) يصغر وحده وما يصغّر الباقي */
   ls.forEach(x=>{x.w=Math.max(1,x.i.offsetWidth);});const ws=ls.map(x=>x.w).sort((a,b)=>a-b),q=ws[Math.min(ws.length-1,Math.floor((ws.length-1)*.92))],med=ws[ws.length>>1],w9=Math.min(q,med*1.7);
   CS.base=Math.min(sw*.12,sh*.17);CS.mw=col/w9*100;CS.mh=room/(NL*lh);
   const top=Math.min(CS.mw,CS.mh),want=S.csZ>0?CS.base*S.csZ/100:Math.min(auto/w9*100,CS.mh*.8,sh*.22),fs=CS.fs=Math.max(14,Math.floor(Math.min(want,top)));CS.z=Math.round(fs/CS.base*100);
-  B.style.fontSize=fs+"px";R.lineH=fs*lh;ls.forEach(x=>{const k=col/(x.w*fs/100);if(k<1){x.i.style.fontSize=Math.max(.01,k*.985).toFixed(3)+"em";/* سطر عريض عادي (مو رابط): ينحسب حتى زر + يكبّره */if(k>.5)CS.L[x.p].sc=Math.min(CS.L[x.p].sc||1,k);}});
-  CS.L.forEach(l=>{l.y=l.e.offsetTop+l.e.offsetHeight/2-cy;});
-  const Z=CS.L[CS.L.length-1];R.min=CS.L[0].y;R.max=Math.max(R.min+1,Z.y);R.LM=CS.L.map(l=>({y:l.y,b:l.b,w:l.w,n:l.w}));R.lastW=Z.w;R.pxw=1;R.stops=[];R.si=0;
-  dot.style.top=cy+"px";const i0=CS.L[CS.i=csIdx(CS.w)];if(i0.b!==CS.pb)csZero();CS.pb=i0.b;R.anim=null;R.pos=i0.y;R.beat=i0.b;$("gBox").hidden=true;}
+  B.style.fontSize=fs+"px";const H=R.lineH=Math.round(fs*lh);B.style.setProperty("--ch",H+"px");ls.forEach(x=>{const k=col/(x.w*fs/100);if(k<1){x.i.style.fontSize=Math.max(.01,k*.985).toFixed(3)+"em";/* سطر عريض عادي (مو رابط): ينحسب حتى زر + يكبّره */if(k>.5)CS.L[x.p].sc=Math.min(CS.L[x.p].sc||1,k);}});
+  const f0=CS.L.length&&CS.pf||0;CS.L.forEach((l,k)=>{l.y=l.e.offsetTop+H/2-cy;l.end=CSMID.test(l.t);l.e1=CSEND.test(l.t);});
+  /* الشباك: الأسطر الي حددتها واضحة، وفوگها وجواها تذوب بنعومة */
+  const h=NL*H/2,fd=H*.55,q1=v=>v.toFixed(0)+"px";V.style.setProperty("--wm","linear-gradient(to bottom,transparent "+q1(cy-h-fd)+",#000 "+q1(cy-h+H*.08)+",#000 "+q1(cy+h-H*.08)+",transparent "+q1(cy+h+fd)+")");
+  const Z=CS.L[CS.L.length-1];R.min=CS.L[0].y;R.max=Z.y+H*.5;R.LM=CS.L.map(l=>({y:l.y,b:l.b,w:l.w,n:l.w}));R.lastW=Z.w;R.pxw=1;R.stops=[];R.si=0;
+  const i0=CS.L[CS.i=csIdx(CS.w)],same=i0.b===CS.pb;CS.pb=i0.b;CS.br=-1;if(CS.to!=null)CS.to=CS.L[csIdx(CS.tw)].y;R.anim=null;R.pos=Math.max(R.min,Math.min(R.max,i0.y+(same?f0*H:0)));R.beat=i0.b;$("gBox").hidden=true;}
 /* الخط نزل بعد ما قسنا؟ نقيس من جديد، حتى ما ينقص حرف من الطرف */
-function csFit(){if(cur!=="read"||!CALM()||!CS.L.length)return;const l=CS.L[CS.i],m=innerWidth*.975;if([...l.e.querySelectorAll(".cr>span")].some(x=>x.offsetWidth>m))relayout();}
+function csFit(){if(cur!=="read"||!CALM()||!CS.L.length)return;const m=innerWidth*.975,n=csN();if(CS.L.slice(Math.max(0,CS.i-n),CS.i+n+2).some(l=>[...l.e.querySelectorAll(".cr>span")].some(x=>x.offsetWidth>m)))relayout();}
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",()=>{if(cur==="read"&&CALM())relayout();});
 const csIdx=w=>{let k=0;CS.L.forEach((l,i)=>{if(l.b<=w)k=i;});return k;};
-function csLeft(){const n=CS.L.length-CS.i;return Math.max(0,n*csS()+(n-1)*csR()-CS.t+CS.rest);}
-function csSet(i,rest){CS.i=Math.max(0,Math.min(CS.L.length-1,i));CS.w=CS.L[CS.i].b;csZero();CS.rest=rest||0;CS.rt=rest||1;CS.pb=CS.w;R.pos=CS.L[CS.i].y;R.beat=CS.w;R.fin=false;R.anim=null;CS.at[CS.w]=R.clock;}
-function csGo(i){csSet(i,0);csFit();HAP();savePos();renderScroll();wakeUi();}
-/* غلطت: نفس الدفعة من جديد ووقتها يبدي من الصفر. إذا هي توها طالعة، نرجع للي قبلها */
-function csBack(){const l=CS.L[CS.i];if(!l)return;const i=CS.t<.9&&CS.i>0?CS.i-1:CS.i,from=CS.at[CS.L[i].b];
-  if(R.playing&&from!=null&&R.clock-from>.4)R.cuts.push({i:CS.L[i].k,a:from,b:R.clock});mark();csSet(i,0);savePos();HAP();toast(t("csBackT"));renderScroll();}
-function csNear(y){let k=0,d=1e9;CS.L.forEach((l,i)=>{const q=Math.abs(l.y-y);if(q<d){d=q;k=i;}});return k;}
-function csSync(){if(!CS.L.length)return;R.fin=false;const k=csNear(R.pos),l=CS.L[CS.i];if(!l||Math.abs(l.y-R.pos)>R.lineH*.5){CS.i=k;csZero();}CS.w=CS.pb=CS.L[CS.i].b;R.beat=CS.w;CS.wt=0;}
-function csNext(){const l=CS.L[CS.i],n=CS.L[CS.i+1];if(!n){R.beat=l.b+l.w;R.pos=l.y;renderScroll();pause();finish();return;}
-  csSet(CS.i+1,csR());csFit();savePos();if(S.secPause&&n.sec&&n.sec!==l.sec){pause();toast(t("secPaused",n.sec));}}
-function csStep(dt){const l=CS.L[CS.i];if(!l||R.drag)return;if(CS.at[l.b]==null)CS.at[l.b]=R.clock;
-  if(S.csMic===true){if(FL.live){flHear(dt);CS.mic=true;if(FL.clap){FL.clap=false;csBack();return;}}
+function csLeft(){if(!CS.L.length)return 0;const x=(R.max-R.pos)/R.lineH*csLT();return Math.max(0,x+(csR()?CS.L.filter((l,k)=>k>=CS.i&&l.end).length*csR():0));}
+/* روح لسطر بنعومة، وبعدها كمّل */
+function csGo(i){i=Math.max(0,Math.min(CS.L.length-1,i));R.fin=false;R.anim=null;CS.rest=0;CS.v=0;CS.br=-1;CS.to=CS.L[i].y;CS.tw=CS.L[i].b;HAP();wakeUi();}
+const csAt=()=>CS.to!=null?csNear(CS.to):CS.i;
+/* غلطت: ارجع لبداية الجملة. إذا إنت توك بأولها، ارجع للي قبلها */
+function csBack(){if(!CS.L.length)return;const cap=Math.max(3,Math.ceil(15/csW())),st=k=>{let n=0;if(CS.L[k].end&&!CS.L[k].e1)return k;while(k>0&&n++<cap&&!CS.L[k-1].e1&&CS.L[k-1].sec===CS.L[k].sec){k--;if(CS.L[k].end)break;}return k;};let i=csAt(),a=st(i);if(a===i&&i>0&&(CS.to!=null||R.pos-CS.L[i].y<R.lineH*.35))a=st(i-1);
+  const from=CS.at[CS.L[a].b];if(R.playing&&from!=null&&R.clock-from>.4)R.cuts.push({i:CS.L[a].k,a:from,b:R.clock});mark();csGo(a);savePos();toast(t("csBackT"));}
+function csNear(y){let a=0,b=CS.L.length-1;while(a<b){const m=(a+b)>>1;if((CS.L[m].y+CS.L[m+1].y)/2<=y)a=m+1;else b=m;}return a;}
+function csSync(){if(!CS.L.length)return;R.fin=false;R.pos=Math.max(R.min,Math.min(R.max,R.pos));CS.v=0;CS.wt=0;csRender();}
+function csStep(dt){if(R.drag||!CS.L.length)return;const l=CS.L[CS.i];if(CS.at[l.b]==null)CS.at[l.b]=R.clock;let go=1;
+  if(S.csMic===true){if(FL.live){flHear(dt);CS.mic=true;if(FL.clap){FL.clap=false;csBack();return;}if(!FL.talk)go=0;}
     /* ننتظر الإذن 4 ثواني بالكثير، وبعدها نمشي بالوقت وما نعلگ */
     else if(FL.req){if(CS.wt<4){CS.wt+=dt;return;}}
     else if(CS.mic){CS.mic=false;pause();toast(t("csLost"));return;}}
-  if(CS.rest>0){CS.rest-=dt;return;}
-  if(S.csMic===true&&FL.live&&!FL.talk)return;
-  CS.t+=dt;if(CS.t>=csS())csNext();}
-function csEase(dt){const l=CS.L[CS.i];if(!l||R.drag||R.anim)return false;const d=l.y-R.pos;if(Math.abs(d)<.3){if(d)R.pos=l.y;return !!d;}R.pos+=d*(1-Math.exp(-dt*9));return true;}
-/* بس الدفعة الحالية تبين، وكل أسطرها واضحة */
-function csPaint(){const c=CS.L[CS.i];if(!c)return;const hush=R.playing&&!R.drag&&CS.rest>.25,want=new Map();
-  if(R.drag)for(let j=Math.max(0,CS.i-3);j<=Math.min(CS.L.length-1,CS.i+3);j++)want.set(j,j===CS.i?1:.35);else if(!hush)want.set(CS.i,1);
-  CS.lit.forEach((o,j)=>{if(!want.has(j)&&CS.L[j])CS.L[j].e.style.cssText="";});want.forEach((o,j)=>{if(CS.lit.get(j)!==o){CS.L[j].e.style.transition=$("scrollTxt").classList.contains("nt")?"none":"opacity .25s ease";CS.L[j].e.style.opacity=o;}});CS.lit=want;if($("scrollTxt").classList.contains("nt"))void c.e.offsetWidth;
-  const d=$("csDot");if(d){const on=hush&&CS.rt>=.6;d.classList.toggle("on",on);if(on)d.style.transform="translate(-50%,-50%) scale("+(.55+.9*Math.sin(Math.PI*Math.max(0,Math.min(1,1-CS.rest/CS.rt)))).toFixed(2)+")";}}
-function csRender(){if(R.drag){const k=csNear(R.pos);if(k!==CS.i){CS.i=k;CS.w=CS.L[k].b;csZero();}}const l=CS.L[CS.i];if(l&&!R.fin)R.beat=l.b+l.w*Math.min(1,CS.t/csS());csPaint();}
+  if(CS.to!=null){if(!csEase(dt)){CS.rest=.45;}return;}
+  if(CS.rest>0){CS.rest-=dt;go=0;}
+  /* السرعة ثابتة، وتبدي وتوگف بنعومة */
+  CS.v+=(go-CS.v)*(1-Math.exp(-dt*(go?4:9)));if(go&&CS.v>.985)CS.v=1;if(!go&&CS.v<.01)CS.v=0;
+  R.pos=Math.min(R.max,R.pos+dt*CS.v*R.lineH/csLT());const k=csNear(R.pos);
+  if(csR()>0&&CS.L[k].end&&CS.br!==k&&R.pos>=CS.L[k].y+R.lineH*.25){CS.br=k;CS.rest=csR();}
+  if(k!==CS.i){csRender();csFit();savePos();const n=CS.L[CS.i];if(S.secPause&&n.sec&&n.sec!==l.sec){csRender();pause();toast(t("secPaused",n.sec));return;}}
+  if(R.pos>=R.max-.01){R.beat=l.b+l.w;renderScroll();pause();finish();}}
+function csEase(dt){if(CS.to==null||R.drag||R.anim)return false;const d=CS.to-R.pos;if(Math.abs(d)<.4){R.pos=CS.to;CS.to=null;csRender();savePos();return false;}R.pos+=d*(1-Math.exp(-dt*7));return true;}
+/* نرسم بس الأسطر القريبة من الشباك، حتى يبقى خفيف حتى بالسكربت الطويل */
+function csPaint(){const n=csN()+2,a=Math.max(0,CS.i-n),b=Math.min(CS.L.length-1,CS.i+n),want=new Map();for(let j=a;j<=b;j++)want.set(j,1);
+  CS.lit.forEach((o,j)=>{if(!want.has(j)&&CS.L[j])CS.L[j].e.style.visibility="";});want.forEach((o,j)=>{if(!CS.lit.has(j))CS.L[j].e.style.visibility="visible";});CS.lit=want;}
+function csRender(){if(!CS.L.length)return;const k=csNear(R.pos),l=CS.L[k];if(k!==CS.i){CS.i=k;CS.w=CS.pb=l.b;}CS.pf=(R.pos-l.y)/R.lineH;if(!R.fin)R.beat=l.b+l.w*Math.max(0,Math.min(1,CS.pf+.5));csPaint();}
 /* الأزرار: كل زر لازم يغيّر شي تشوفه. إذا الخط ما بيه مجال يكبر، نقلل كلمة من السطر ونگولك */
 const csRe=()=>{save();if(cur==="read"&&CALM()){relayout();stepUi();}};
 function csZoom(z){z=Math.max(20,Math.min(600,Math.round(z)));const nw=csW(),nl=csN(),f0=CS.fs,up=cur==="read"&&z>CS.z;S.csZ=z;csRe();if(!up)return;
-  const wantF=()=>Math.floor(CS.base*z/100);let k=0;const tight=()=>(CS.L[CS.i].sc||1)<1;while((CS.fs<wantF()||tight())&&k++<20){if((tight()||CS.mw<=CS.mh)&&csW()>1)S.csW=csW()-1;else if(CS.fs<wantF()&&CS.mh<CS.mw&&csN()>1)S.csN=csN()-1;else break;csRe();}
+  const wantF=()=>Math.floor(CS.base*z/100);let k=0;const tight=()=>CS.L.slice(CS.i,CS.i+csN()).some(l=>(l.sc||1)<1);while((CS.fs<wantF()||tight())&&k++<20){if((tight()||CS.mw<=CS.mh)&&csW()>1)S.csW=csW()-1;else if(CS.fs<wantF()&&CS.mh<CS.mw&&csN()>1)S.csN=csN()-1;else break;csRe();}
   if(CS.fs<wantF()){S.csZ=CS.z;save();}if(csW()!==nw)toast(t("csFitW",cntW(csW(),"w")));else if(csN()!==nl)toast(t("csFitN",csNm()));else if(CS.fs<=f0)toast(t("csMax"));}
 const csStepZ=d=>{const s=CS.z<100?5:10;csZoom((d>0?Math.ceil((CS.z+3)/s):Math.floor((CS.z-3)/s))*s);};
 function csCount(k,v,a,b){v=Math.max(a,Math.min(b,v));const f=CS.fs,up=v>+S[k];S[k]=v;csRe();if(cur==="read"&&up&&S.csZ>0&&CS.fs<f-1)toast(t("csSmall"));}
@@ -2605,12 +2609,12 @@ function sfEl(){let o=$("selfie");if(o)o.remove();o=el("div");o.id="selfie";o.hi
   o.innerHTML='<video id="sfV" playsinline muted autoplay></video><div class="sfTop"><div id="sfTxt" dir="auto"></div><div class="sfBar"><i id="sfBarI"></i></div></div><div id="sfMsg"></div><div class="sfBot"><div class="sfRow"><button id="sfPrev"></button><button id="sfPause"></button><button id="sfNext"></button><button id="sfSm">A−</button><button id="sfBg">A+</button></div><div class="sfRow"><button id="sfClose"></button><button id="sfRec" class="sfRec"><i></i></button><span id="sfClock">00:00</span></div><div class="sfRow" id="sfSaveRow" hidden><button id="sfSave" class="sfSave"></button><button id="sfAgain"></button></div></div>';
   document.body.append(o);$("sfPrev").textContent=t("sfPrev");$("sfNext").textContent=t("sfNext");$("sfClose").textContent=t("sfClose");$("sfSave").textContent=t("sfSave");$("sfAgain").textContent=t("sfAgain");$("sfRec").setAttribute("aria-label","REC");
   $("sfClose").onclick=()=>selfieClose();$("sfRec").onclick=()=>sf.rec&&sf.rec.state==="recording"?selfieStop():selfieStart();
-  $("sfPrev").onclick=()=>{if(CARD())prev();else if(CALM())csBack();else glide(R.pos-R.lineH*2);selfieTick();};$("sfNext").onclick=()=>{if(CARD())next();else if(CALM())csGo(CS.i+1);else glide(R.pos+R.lineH*2);selfieTick();};
+  $("sfPrev").onclick=()=>{if(CARD())prev();else if(CALM())csBack();else glide(R.pos-R.lineH*2);selfieTick();};$("sfNext").onclick=()=>{if(CARD())next();else if(CALM())csGo(csAt()+1);else glide(R.pos+R.lineH*2);selfieTick();};
   $("sfPause").onclick=()=>{if(R.playing)pause();else{R.playing=true;flStart();setPlayUi();}selfieTick();};$("sfTxt").onclick=$("sfPause").onclick;
   $("sfSm").onclick=()=>{S.selfSize=Math.max(16,S.selfSize-2);save();selfieTick();};$("sfBg").onclick=()=>{S.selfSize=Math.min(72,S.selfSize+2);save();selfieTick();};
   $("sfSave").onclick=selfieSave;$("sfAgain").onclick=()=>{$("sfSaveRow").hidden=true;sf.file=null;sfMsg("");if(CARD())go(0,true);else{R.pos=R.min;syncStops();renderScroll();}selfieTick();};return o;}
 function sfMsg(x){const m=$("sfMsg");if(m)m.textContent=x||"";}
-function curLine(){if(CARD())return (SENT[R.idx]||{}).t||"";if(CALM())return CS.rest>.25&&R.playing?"":(CS.L[CS.i]||{t:""}).t;const y=R.pos+(parseFloat($("scrollTxt").style.paddingTop)||0)+R.lineH*.5;
+function curLine(){if(CARD())return (SENT[R.idx]||{}).t||"";if(CALM())return (CS.L[CS.i]||{t:""}).t;const y=R.pos+(parseFloat($("scrollTxt").style.paddingTop)||0)+R.lineH*.5;
   for(const p of $("scrollTxt").querySelectorAll("p"))if(p.offsetTop+p.offsetHeight>=y)return p.textContent;return "";}
 async function selfieOpen(){pause();flStop();const o=sfEl();o.hidden=false;sf.on=true;selfieTick();sfMsg(t("camOpening"));
   try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("nocam");
@@ -2697,6 +2701,8 @@ Object.assign(T.en,{csT:"Timed scroll",csOn:"Set lines and seconds",csOnS:"Only 
  csLu:"lines",csWu:"words per line",csSu:"seconds",csZu:"text size",csBreath:"Gap between groups",csBreathS:"Extra time to breathe with an empty screen.",
  csMic:"Stop when I stop (mic)",csMicS:"Off: seconds only, the mic is never requested. On: time counts only while you talk",csPlaceS:"Width and height on screen",csArea:"Text width",csAreaS:"Used when the size is on Largest that suits. Narrower means less eye movement.",csOffT:"Text height",
  csAgain:"Repeat from the top",csNextL:"Next",csBackT:"Back. Take your time",csNew:"Scrolling now runs on seconds",csI1T:"You set everything",csI1:"Four controls below: lines, words per line, seconds and text size.",csI2T:"No mic",csI2:"It runs on time only. You can turn the mic on in settings.",csI3T:"Text size works",csI3:"Fixed the tiny text that would not resize.",version:"Noto 7.1 · Everything stays on your device"});
+Object.assign(T.ar,{csOnS:"الكلام يصعد من جوه لفوگ بهدوء، وبس الأسطر الي تحددها تبين بنص الشاشة",csN:"كم سطر يبين سوا؟",csS:"كل سطر يبقى گدامك كم ثانية؟",csSum:"{0}، بكل سطر {1}، والسطر يعبر الشاشة بـ{2}",csBreath:"وقفة بآخر الجملة",csBreathS:"التمرير يهدأ ويوگف شوية من تخلص الجملة حتى تاخذ نفس، وبعدها يكمل وحده. خليه «بلا» إذا ما تحتاجه.",csAgain:"ارجع لبداية الجملة",csNextL:"السطر الي بعده",csNew:"رجع التمرير الحقيقي",csI1T:"الكلام يصعد من جوه",csI1:"يمشي بهدوء وبلا توقف بنص الشاشة، مو جملة بجملة.",csI2T:"إنت تحدد كلشي",csI2:"جوه أربع أزرار: كم سطر، كم كلمة بالسطر، كم ثانية، وحجم الخط.",csI3T:"أسرع أو أبطأ؟",csI3:"زيد الثواني حتى يبطأ، وقللها حتى يسرع. والمايك مطفي.",version:"Noto 7.2 · كل شي محفوظ بجهازك"});
+Object.assign(T.en,{csOnS:"Text rises smoothly from below; only the lines you choose show in the center",csN:"How many lines show at once?",csS:"How many seconds does a line stay in view?",csSum:"{0}, {1} per line, each line crosses in {2}",csBreath:"Pause at the end of a sentence",csBreathS:"Scrolling eases to a stop for a breath, then goes on by itself.",csAgain:"Back to the start of the sentence",csNextL:"Next line",csNew:"Real scrolling is back",csI1T:"Text rises from below",csI1:"It moves smoothly in the center, not sentence by sentence.",csI2T:"You set everything",csI2:"Four controls below: lines, words per line, seconds and text size.",csI3T:"Faster or slower?",csI3:"More seconds is slower, fewer is faster. The mic is off.",version:"Noto 7.2 · Everything stays on your device"});
 if(N.get("healed",0)<61){let ch=0;docs.forEach(d=>{if(!d||typeof d.text!=="string"||!/^(file|drive)$/.test(d.src||""))return;const x=healWords(d.text);if(x!==d.text){const same=d.bh&&hsh(d.text)===d.bh;d.text=x;if(same){d.bh=hsh(x);d.dm=0;}ch++;}});N.del("pf");if(!ch||putDocs())N.set("healed",61);}
 /* ---------- البداية: نرجع لنفس المكان ---------- */
 (function boot(){applyLang();renderLib();const ss=N.get("sess",null);
