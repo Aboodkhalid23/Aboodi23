@@ -1,0 +1,12 @@
+# إعداد موقع الروابط على Netlify (رابط أقصر: abood-khaliid23.netlify.app)
+[build]
+  publish = "links"
+  # لا تبني من جديد إذا ما تغيّر شي بالصفحة (حتى ما يخلص الرصيد المجاني)
+  ignore = '[ "$CACHED_COMMIT_REF" != "$COMMIT_REF" ] && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- links netlify.toml'
+
+# صفحة الصلاة تتحدث يومياً على الرابط القديم، فنحوّل الزائر إلها
+[[redirects]]
+  from = "/salah/*"
+  to = "https://aboodkhalid23.github.io/Aboodi23/salah/:splat"
+  status = 302
+  force = true
