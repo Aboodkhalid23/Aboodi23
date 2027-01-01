@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -51,15 +52,92 @@ def _canonical_apple(url: str):
     return None
 
 
+_YT_HOSTS = frozenset({"youtu.be", "youtube.com", "www.youtube.com", "m.youtube.com",
+                       "music.youtube.com", "youtube-nocookie.com", "www.youtube-nocookie.com"})
+_YT_ID = re.compile(r"[A-Za-z0-9_-]{11}")
+
+
+def _canonical_youtube(url: str):
+    """Any form of one YouTube video -> https://www.youtube.com/watch?v=<id>.
+    youtu.be/<id>, /watch?v=<id> (any host variant, any extra params), /shorts/,
+    /live/ and /embed/ all name the same video. The canonical string is exactly
+    what 1.0 computed for a bare watch?v= link, so those entries keep their key.
+    Returns None when there is no 11-character video id (channel, playlist)."""
+    p = urlparse(url)
+    host = p.netloc.lower()
+    if host not in _YT_HOSTS:
+        return None
+    parts = [x for x in p.path.split("/") if x]
+    if host == "youtu.be":
+        vid = parts[0] if parts else None
+    elif parts[:1] == ["watch"]:
+        vid = next((v for k, v in parse_qsl(p.query) if k == "v"), None)  # first v, as YouTube does
+    elif len(parts) >= 2 and parts[0] in ("shorts", "live", "embed"):
+        vid = parts[1]
+    else:
+        vid = None
+    if not vid or vid == "videoseries" or not _YT_ID.fullmatch(vid):  # /embed/videoseries = a playlist
+        return None
+    return f"https://www.youtube.com/watch?v={vid}"
+
+
+def _legacy_url_key(source: str) -> str:
+    """The key 1.0.x computed for a URL (before YouTube canonicalization)."""
+    canon = _canonical_apple(source) or _normalize_url(source)
+    return hashlib.sha256(canon.encode()).hexdigest()
+
+
 def cache_key(source: str) -> str:
     if is_url(source):
-        canon = _canonical_apple(source) or _normalize_url(source)
+        canon = _canonical_apple(source) or _canonical_youtube(source) or _normalize_url(source)
         return hashlib.sha256(canon.encode()).hexdigest()
     h = hashlib.sha256()
     with open(source, "rb") as f:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def _has_transcript(d: Path) -> bool:
+    """An entry load_cached() would accept (not a frames-only stub). Read-only."""
+    meta = _read_json(d / "meta.json")
+    return (isinstance(meta, dict) and "transcript_path" in meta and not meta.get("frames_only")
+            and resolve_entry_file(d, "transcript") is not None)
+
+
+def _same_video_entries(source: str):
+    """Entries recorded under another spelling of the same YouTube video. 1.0 keyed
+    youtu.be/<id>, watch?v=<id>&t=.., ...&list=.. separately; their meta.json keeps
+    the original link. Reads every entry's meta.json, so callers only use it on a miss."""
+    canon = _canonical_youtube(source)
+    if not canon:
+        return
+    for sub in _iter_entries():
+        src = (_read_json(sub / "meta.json") or {}).get("source")
+        if isinstance(src, str) and _canonical_youtube(src) == canon:
+            yield sub
+
+
+def resolve_cache_key(source: str, *, transcript: bool = False) -> str:
+    """The key to read with (1.x compatibility: an entry written by 1.0.x under
+    another spelling of the same link keeps hitting; old entries are never moved).
+    Order: the current key, the 1.0.x key, then any entry whose recorded source is
+    the same YouTube video. With transcript=True only an entry that holds a
+    transcript counts (a frames-only stub under the current key must not hide an
+    old transcript); otherwise any existing entry does. Nothing found -> the
+    current key, which is where new entries are written."""
+    key = cache_key(source)
+    if not is_url(source):
+        return key
+    ok = _has_transcript if transcript else Path.exists
+    keys = [key] + [k for k in (_legacy_url_key(source),) if k != key]
+    for k in keys:
+        if ok(cache_dir() / k):
+            return k
+    for sub in _same_video_entries(source):
+        if ok(sub):
+            return sub.name
+    return key
 
 
 def cache_dir() -> Path:
@@ -404,17 +482,31 @@ def ytdlp_command(windows=None):
     return next((c for c in order if c), None)
 
 
-def download_audio(url: str, workdir: Path):
+CERT_HINT = ("hint: certificate verification failed — usually a proxy or a missing CA bundle on "
+             "this machine, not the link. On a network you trust you can add --no-check-certificates "
+             "to ~/.config/yt-dlp/config (this turns off TLS verification for yt-dlp)")
+
+
+def _ytdlp_error(stage: str, stderr: str) -> str:
+    msg = f"yt-dlp {stage} failed: {stderr.strip()[:300]}"
+    if "certificate verify failed" in stderr.lower().replace("_", " "):
+        msg += "\n" + CERT_HINT
+    return msg
+
+
+def download_audio(url: str, workdir: Path, info: Optional[dict] = None):
+    """`info` is an earlier probe of the same url (see fetch_captions), so it is asked only once."""
     ytdlp = ytdlp_command()
     if not ytdlp:
         raise DownloadError(YTDLP_MISSING)
-    probe = subprocess.run(
-        [*ytdlp, "--no-warnings", "--dump-json", "--no-download", "--no-playlist", url],
-        capture_output=True, text=True, timeout=120,
-    )
-    if probe.returncode != 0:
-        raise DownloadError(f"yt-dlp probe failed: {probe.stderr.strip()[:300]}")
-    info = json.loads(probe.stdout)
+    if info is None:
+        probe = subprocess.run(
+            [*ytdlp, "--no-warnings", "--dump-json", "--no-download", "--no-playlist", url],
+            capture_output=True, text=True, timeout=120,
+        )
+        if probe.returncode != 0:
+            raise DownloadError(_ytdlp_error("probe", probe.stderr))
+        info = json.loads(probe.stdout)
     title = info.get("title", "untitled")
     safe = "".join(c for c in title if c.isalnum() or c in " -_")[:80] or "audio"
     out = workdir / f"{safe}.mp3"
@@ -424,13 +516,142 @@ def download_audio(url: str, workdir: Path):
         capture_output=True, text=True, timeout=1800,
     )
     if dl.returncode != 0:
-        raise DownloadError(f"yt-dlp download failed: {dl.stderr.strip()[:300]}")
+        raise DownloadError(_ytdlp_error("download", dl.stderr))
     if not out.exists():
         found = sorted(workdir.glob("*.mp3"))
         if not found:
             raise DownloadError("yt-dlp finished but no mp3 produced")
         out = found[0]
     return str(out), title, info
+
+
+# ── YouTube captions ────────────────────────────────────────────────
+# Captions a person wrote spell names right and arrive in seconds, so they are used
+# instead of speech recognition. YouTube's automatic captions are speech recognition
+# too, and are never used. Anything doubtful goes to the normal path.
+CAPTIONS_BACKEND = "youtube-captions"
+CAPTIONS_TIMEOUT = 30  # nothing is printed meanwhile, and the normal path is still there
+CAPTIONS_ZH_ORDER = ("zh-tw", "zh-hant", "zh-hk", "zh")
+# Provisional: set from two real videos (58% / 95% covered, last cue ending at 66% / 99%,
+# about 310 characters per captioned minute).
+CAPTIONS_MIN_COVERAGE = 0.25
+CAPTIONS_MIN_LAST_END = 0.5
+CAPTIONS_MIN_CHARS_PER_MINUTE = 60
+# language[-Script][-REGION]; anything after that is a named track, e.g. a commentary.
+_CAPTION_CODE = re.compile(r"[A-Za-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?")
+
+
+def _primary_language(code) -> str:
+    return code.split("-")[0].lower() if isinstance(code, str) else ""
+
+
+def pick_caption_track(info, language) -> Optional[str]:
+    """The caption track in the language that is spoken, or None. A track in another
+    language is a translation; with several tracks and no known language there is no
+    telling which one is the original."""
+    if not isinstance(info, dict) or not isinstance(info.get("subtitles"), dict):
+        return None
+    tracks = [t for t in info["subtitles"] if t != "live_chat"]
+    target = language or info.get("language")
+    if not language:
+        auto = info.get("automatic_captions")
+        heard = {_primary_language(t) for t in (auto if isinstance(auto, dict) else {}) if t.endswith("-orig")}
+        if heard and _primary_language(target) not in heard:
+            target = None  # YouTube contradicts itself
+    if not target:
+        return tracks[0] if len(tracks) == 1 else None
+    same = [t for t in tracks if _primary_language(t) == _primary_language(target)]
+    plain = [t for t in same if _CAPTION_CODE.fullmatch(t)]
+    if not plain:
+        return same[0] if len(same) == 1 else None
+
+    def rank(track):
+        code = track.lower()
+        if code == target.lower():
+            return (0, 0)
+        if _primary_language(track) == "zh":
+            return (1, CAPTIONS_ZH_ORDER.index(code) if code in CAPTIONS_ZH_ORDER else len(CAPTIONS_ZH_ORDER))
+        return (1, code.count("-"))
+    return min(plain, key=rank)
+
+
+def parse_json3(data) -> list:
+    """YouTube's json3 captions -> [{start, end, text}], one per cue, blank cues left out."""
+    segments = []
+    for e in (data.get("events") if isinstance(data, dict) else None) or []:
+        if not isinstance(e, dict) or not isinstance(e.get("tStartMs"), (int, float)):
+            continue
+        text = " ".join("".join(s.get("utf8") or "" for s in e.get("segs") or [] if isinstance(s, dict)).split())
+        if text:
+            start = e["tStartMs"] / 1000
+            segments.append({"start": start, "end": start + (e.get("dDurationMs") or 0) / 1000, "text": text})
+    return segments
+
+
+def captions_problem(segments, duration) -> Optional[str]:
+    """Why these captions cannot stand in for a transcript, or None when they can.
+    Ending well before the video does is normal: outros have no speech."""
+    if not segments:
+        return "they are empty"
+    if not isinstance(duration, (int, float)) or duration <= 0:
+        return "the video's length is unknown"
+    covered = reached = 0.0
+    for start, end in sorted((s["start"], s["end"]) for s in segments):
+        covered += max(0.0, end - max(start, reached))
+        reached = max(reached, end)
+    if covered < duration * CAPTIONS_MIN_COVERAGE or reached < duration * CAPTIONS_MIN_LAST_END:
+        return "they cover too little of the video"
+    if sum(len(s["text"]) for s in segments) < covered / 60 * CAPTIONS_MIN_CHARS_PER_MINUTE:
+        return "they hold too little text"
+    return None
+
+
+def fetch_captions(url: str, language, workdir: Path):
+    """-> ({"language", "segments"} or None, the probe's info or None). Never raises:
+    whatever goes wrong here, transcribing the audio is still possible."""
+    info = None
+    try:
+        ytdlp = ytdlp_command()
+        if not ytdlp:
+            return None, None
+        probe = subprocess.run(
+            [*ytdlp, "--no-warnings", "--ignore-no-formats-error", "--dump-json", "--no-download", "--no-playlist", url],
+            capture_output=True, text=True, timeout=CAPTIONS_TIMEOUT)
+        if probe.returncode != 0:
+            return None, None  # the download asks again and reports the error
+        info = json.loads(probe.stdout)
+        track = pick_caption_track(info, language)
+        if track is None:
+            return None, info
+        info_path = workdir / "info.json"
+        info_path.write_text(json.dumps(info), encoding="utf-8")
+        got = subprocess.run(
+            [*ytdlp, "--no-warnings", "--ignore-no-formats-error", "--load-info-json", str(info_path), "--skip-download", "--write-subs",
+             "--sub-langs", track, "--sub-format", "json3", "--convert-subs", "none",
+             "-o", str(workdir / "captions.%(ext)s")],
+            capture_output=True, text=True, timeout=CAPTIONS_TIMEOUT)
+        files = sorted(workdir.glob("captions.*json3"))  # yt-dlp exits 0 without a file, too
+        if not files:
+            problem = got.stderr.strip()[:200] or "yt-dlp wrote no caption file"
+        else:
+            segments = parse_json3(_read_json(files[0]))
+            problem = captions_problem(segments, info.get("duration"))
+            if problem is None:
+                lang = track if _CAPTION_CODE.fullmatch(track) else _primary_language(track)
+                return {"language": lang, "segments": segments}, info
+    except Exception as e:
+        problem = f"{type(e).__name__}: {e}"[:200]
+    print(f"note: the video's captions were not used ({problem}); transcribing the audio instead", file=sys.stderr)
+    return None, info if isinstance(info, dict) else None
+
+
+def captions_result(captions: dict, info: dict) -> dict:
+    """The same fields transcribe_audio returns. Repeated lines stay: a person wrote them."""
+    lang, segments = captions["language"], captions["segments"]
+    display = [{**s, "text": _maybe_to_traditional(s["text"], lang)} for s in segments]
+    return {"text": wrap_lines("\n".join(s["text"] for s in display)), "collapsed_chars": 0,
+            "segments": segments, "display_segments": display,
+            "duration": info["duration"], "language": lang, "backend_seconds": None, "postprocess_seconds": None}
 
 
 def _module_available(name: str) -> bool:
@@ -564,6 +785,72 @@ def _maybe_reexec(raw_argv):
             _reexec_into(cand, os.path.abspath(__file__), raw_argv)
 
 
+AV_FIX = ('faster-whisper 1.2.1 and earlier cannot open audio with av 19 or later (av.open() '
+          'lost its "metadata_errors" argument). Fix: "{python}" -m pip install "av<19"')
+AV_BROKEN_THROUGH = (1, 2, 1)   # last faster-whisper release checked against av 19 (2026-12-15)
+CPU_ONLY_NOTE = ("CPU only (no CUDA GPU, not Apple Silicon): the default model large-v3-turbo is "
+                 "slow here. Try --model small (or set AUDIO_TLDR_MODEL=small); small mishears "
+                 "more names, so keep transcript correction on (pip install pypinyin jellyfish)")
+CHECKER_FIX = ("transcript correction is skipped without its sound checker: pip install pypinyin "
+               "jellyfish (into the Python that has your whisper backend; recommended for Chinese)")
+_VERSIONED = {"faster_whisper": "faster-whisper", "av": "av", "huggingface_hub": "huggingface_hub",
+              "ctranslate2": "ctranslate2", "yt_dlp": "yt-dlp"}
+
+
+def _pkg_version(dist: str):
+    try:
+        from importlib import metadata
+        return metadata.version(dist)
+    except Exception:  # noqa: BLE001 — not installed, or broken metadata
+        return None
+
+
+def _version_tuple(version):
+    """Leading numeric parts of a version string ("19.0.0rc1" -> (19, 0, 0)); None if unparsable."""
+    m = re.match(r"\d+(\.\d+)*", version or "")
+    return tuple(int(x) for x in m.group(0).split(".")) if m else None
+
+
+def _hardware() -> dict:
+    import platform
+    cuda = None
+    if _module_available("ctranslate2"):
+        try:
+            import ctranslate2
+            cuda = ctranslate2.get_cuda_device_count()
+        except Exception:  # noqa: BLE001
+            cuda = None
+    return {"cuda_devices": cuda,
+            "apple_silicon": platform.system() == "Darwin" and platform.machine() == "arm64",
+            "cpu_count": os.cpu_count()}
+
+
+def _cpu_only(backend, hw: dict) -> bool:
+    """A whisper backend that will run on the CPU: faster-whisper / openai-whisper,
+    ctranslate2 reports zero CUDA devices, off Apple Silicon. Unknown (None: no
+    ctranslate2, e.g. openai-whisper on torch) is not CPU-only — no false alarm.
+    openai-whisper on a torch GPU beside a CPU-only ctranslate2 still gets the note;
+    it is only a hint, never an action."""
+    return (backend in ("faster-whisper", "openai-whisper")
+            and hw.get("cuda_devices") == 0 and not hw.get("apple_silicon"))
+
+
+def _doctor_warnings(info: dict) -> list:
+    """Known first-run problems, each with the command that fixes it."""
+    out = []
+    v = info.get("versions") or {}
+    fw, av = _version_tuple(v.get("faster_whisper")), _version_tuple(v.get("av"))
+    if fw and av and fw <= AV_BROKEN_THROUGH and av[0] >= 19:
+        out.append(AV_FIX.format(python=info.get("python", {}).get("path") or sys.executable))
+    if _cpu_only(info.get("selected_backend"), info.get("hardware") or {}):
+        out.append(CPU_ONLY_NOTE)
+    both = lambda d: bool(d.get("pypinyin") and d.get("jellyfish"))
+    # correct.py re-execs into whichever interpreter has both, so only warn when none does
+    if not both(info) and not any(both(o) for o in info.get("other_interpreters") or []):
+        out.append(CHECKER_FIX)
+    return out
+
+
 def cmd_doctor() -> int:
     """Environment diagnosis: distinguish 'not installed' from 'installed in
     another Python' from 'importable but Metal blocked (sandbox)'."""
@@ -584,6 +871,8 @@ def cmd_doctor() -> int:
         "pypinyin": _module_available("pypinyin"),
         "jellyfish": _module_available("jellyfish"),
         "selected_backend": detect_backend(),
+        "versions": {k: _pkg_version(d) for k, d in _VERSIONED.items()},
+        "hardware": _hardware(),
         "other_interpreters": [],
         "metal": None,
     }
@@ -604,6 +893,7 @@ def cmd_doctor() -> int:
                              else (r.stderr.strip()[-300:] or "Metal init failed")}
         except (OSError, subprocess.TimeoutExpired) as e:
             info["metal"] = {"available": False, "error": str(e)}
+    info["warnings"] = _doctor_warnings(info)
     print(json.dumps(info, ensure_ascii=False, indent=2))
     return 0
 
@@ -1038,18 +1328,25 @@ def cmd_cache_info() -> int:
 
 
 def cmd_clear(source: str) -> int:
-    target = None
+    targets = []
     try:
-        target = cache_dir() / cache_key(source)
+        key = cache_key(source)
+        targets.append(cache_dir() / key)
+        if is_url(source):
+            # Every entry of this link: 1.0.x keyed other spellings separately.
+            targets.append(cache_dir() / _legacy_url_key(source))
+            targets.extend(_same_video_entries(source))
     except OSError:
         pass  # local file no longer exists -> fall back to meta.source match
-    if target is None or not target.exists():
+    targets = [t for i, t in enumerate(targets) if t.exists() and t not in targets[:i]]
+    if not targets:
         for sub in _iter_entries():
             if (_read_json(sub / "meta.json") or {}).get("source") == source:
-                target = sub
+                targets = [sub]
                 break
-    if target is not None and target.exists():
-        shutil.rmtree(target, ignore_errors=True)
+    if targets:
+        for t in targets:
+            shutil.rmtree(t, ignore_errors=True)
         print(f"cleared: {source}")
     else:
         print(f"no cache entry for: {source}")
@@ -1294,14 +1591,35 @@ class ModelAliasError(Exception):
     """A model alias was requested on a backend with no known conversion."""
 
 
+# Bare whisper names -> an mlx-community repo that exists. The naming is inconsistent:
+# mlx-community/whisper-base, -small, -large-v2 and -large-v3 do not exist (HF returns 401),
+# so the "prefix mlx-community/whisper-" rule broke those four standard names. Names that
+# already worked under that rule resolve exactly as before: tiny, medium (HF redirects it to
+# the 4-bit whisper-medium-mlx-4bit), large-v3-turbo and large-v3-turbo-q4. Any name not
+# listed here still gets the prefix, as before, so variants like small-mlx or
+# large-v3-turbo-8bit keep working. Checked against the Hugging Face API on 2026-12-04
+# (tests/test_transcribe.py::test_every_mlx_mapping_exists_on_huggingface).
+MLX_MODELS = {
+    "tiny": "mlx-community/whisper-tiny",
+    "base": "mlx-community/whisper-base-mlx",
+    "small": "mlx-community/whisper-small-mlx",
+    "medium": "mlx-community/whisper-medium",
+    "large-v2": "mlx-community/whisper-large-v2-mlx",
+    "large-v3": "mlx-community/whisper-large-v3-mlx",
+    "large-v3-turbo": "mlx-community/whisper-large-v3-turbo",
+    "large-v3-turbo-q4": "mlx-community/whisper-large-v3-turbo-q4",
+}
+
+
 def resolve_model(backend: str, cli_model):
     """Pick the whisper model: --model > AUDIO_TLDR_MODEL env > large-v3-turbo.
     Accepts canonical names (large-v3-turbo), whisper-prefixed names
     (whisper-large-v3-turbo), a known alias from MODEL_ALIASES
     (case-insensitive, e.g. breeze-asr-25), or a full HF repo path (kept
-    as-is). mlx needs a repo path, so bare names get the mlx-community/whisper-
-    prefix; the other backends take canonical names directly. whisper-cpp
-    ignores this entirely (its model is the AUDIO_TLDR_WHISPER_CPP_MODEL file).
+    as-is). mlx needs a repo path, so bare names are looked up in MLX_MODELS
+    (case-insensitive) and anything else gets the mlx-community/whisper- prefix;
+    the other backends take canonical names directly. whisper-cpp ignores this
+    entirely (its model is the AUDIO_TLDR_WHISPER_CPP_MODEL file).
     Raises ModelAliasError when an alias has no conversion for `backend`."""
     name = cli_model or os.environ.get("AUDIO_TLDR_MODEL") or DEFAULT_MODEL
     alias = MODEL_ALIASES.get(name.lower())
@@ -1319,7 +1637,7 @@ def resolve_model(backend: str, cli_model):
     if name.startswith("whisper-"):
         name = name[len("whisper-"):]
     if backend == "mlx-whisper":
-        return f"mlx-community/whisper-{name}"
+        return MLX_MODELS.get(name.lower()) or f"mlx-community/whisper-{name}"
     return name
 
 INSTALL_GUIDE = """No whisper backend found. Install ONE of:
@@ -1372,7 +1690,130 @@ def _parse_openai_whisper_json(json_path: Path):
     return out or None
 
 
-def _run_backend(backend, audio_path, language, model_name=None, want_segments=False):
+# ── Progress lines for long runs ────────────────────────────────────
+# A run can outlast the caller's command timeout, and nothing is cached until
+# it finishes. These stderr lines show an agent (or a person) that the process
+# is still alive and how long it has been at it. They come from a timer, so
+# they do not prove the backend is advancing; only `% done` does.
+PROGRESS_PREFIX = "transcribing: "
+DOWNLOAD_PREFIX = "downloading: "
+PROGRESS_INTERVAL = 30  # seconds between lines; a run shorter than this prints none
+# (one timer spans both stages, so a short stage can still get a line)
+PROBE_TIMEOUT = 10
+
+
+def progress_line(elapsed, audio_seconds=None, position=None, prefix=PROGRESS_PREFIX) -> str:
+    m, s = divmod(int(elapsed), 60)
+    parts = [f"{m}m{s:02d}s elapsed"]
+    if audio_seconds:
+        parts.append(f"audio {max(1, round(audio_seconds / 60))} min")
+        if position:
+            # never 100: the run is still going while this line is printed
+            parts.append(f"{min(99, int(position / audio_seconds * 100))}% done")
+    return prefix + ", ".join(parts)
+
+
+class Progress:
+    """Prints progress_line() to stderr every `interval` seconds until stopped.
+    `stage()` starts the next step (download, then transcription) with its own
+    clock. `report(position)` is for a backend that knows how far into the
+    audio it is; the others get elapsed time and the audio's length only.
+    Purely informational: nothing here may fail the run."""
+
+    def __init__(self, prefix=PROGRESS_PREFIX, audio_seconds=None, interval=None):
+        self.interval = PROGRESS_INTERVAL if interval is None else interval
+        self._done = threading.Event()
+        self.thread = threading.Thread(target=self._run, daemon=True)
+        self._started = False
+        self.stage(prefix, audio_seconds)
+
+    def stage(self, prefix, audio_seconds=None):
+        self.prefix = prefix
+        self.audio_seconds = audio_seconds
+        self.position = None
+        self.t0 = time.monotonic()
+
+    def report(self, position):
+        self.position = position
+
+    def _run(self):
+        while not self._done.wait(self.interval):
+            try:
+                print(progress_line(time.monotonic() - self.t0, self.audio_seconds,
+                                    self.position, self.prefix),
+                      file=sys.stderr, flush=True)
+            except Exception:   # a closed stderr must not take the run down
+                return
+
+    def start(self):
+        try:
+            self.thread.start()
+            self._started = True
+        except RuntimeError:    # no thread to spare: run without progress lines
+            pass
+        return self
+
+    def stop(self):
+        self._done.set()
+        if self._started:
+            self.thread.join(timeout=5)
+
+    def __enter__(self):
+        return self.start()
+
+    def __exit__(self, *exc):
+        self.stop()
+        return False
+
+
+_active_progress = None  # the Progress of the run in flight, if any
+
+
+def probe_seconds(path):
+    """Length of a local media file via ffprobe, or None. Only feeds the
+    progress lines, so every failure is silent."""
+    if not shutil.which("ffprobe"):
+        return None
+    try:
+        r = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+             "-of", "default=noprint_wrappers=1:nokey=1", str(path)],
+            capture_output=True, text=True, timeout=PROBE_TIMEOUT)
+        return float(r.stdout.strip()) if r.returncode == 0 else None
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+
+# ── Backend tuning for measurements ─────────────────────────────────
+# Reachable only through transcribe_audio(**options), i.e. scripts/asr_eval.py
+# --option KEY=VALUE. main() passes none, so users get the library defaults
+# until a measurement says a different default is better.
+FASTER_WHISPER_MODEL_OPTIONS = {"device": str, "compute_type": str, "cpu_threads": int}
+FASTER_WHISPER_CALL_OPTIONS = {"vad_filter": bool, "condition_on_previous_text": bool,
+                               "batch_size": int}
+
+
+def check_options(backend, options) -> None:
+    """Raise TypeError for an option the backend would ignore or misread, so a
+    measurement can never be labelled with a setting that did not apply."""
+    if backend != "faster-whisper":
+        raise TypeError(f"{backend} takes no transcription options: {sorted(options)}")
+    known = {**FASTER_WHISPER_MODEL_OPTIONS, **FASTER_WHISPER_CALL_OPTIONS}
+    unknown = sorted(set(options) - set(known))
+    if unknown:
+        raise TypeError(f"unsupported transcription options: {unknown}")
+    for key, value in options.items():
+        if type(value) is not known[key]:   # exact: True must not pass as a count
+            raise TypeError(f"{key} must be {known[key].__name__}, got {value!r}")
+    if "batch_size" in options:
+        if options["batch_size"] < 1:
+            raise TypeError("batch_size must be at least 1")
+        if "condition_on_previous_text" in options:
+            raise TypeError("condition_on_previous_text is not used by the batched pipeline")
+
+
+def _run_backend(backend, audio_path, language, model_name=None, want_segments=False,
+                 options=None):
     """Returns (text, duration, language, segments). `segments` is a list of
     {start, end, text} dicts when the backend produced them (only attempted
     when want_segments is True), or None otherwise — None means "this backend
@@ -1397,10 +1838,21 @@ def _run_backend(backend, audio_path, language, model_name=None, want_segments=F
         return r["text"].strip(), dur, r.get("language", language or ""), segments
     if backend == "faster-whisper":
         from faster_whisper import WhisperModel
-        model = WhisperModel(model_id)
-        raw_segments, info = model.transcribe(audio_path, language=language,
-                                              initial_prompt=zh_prompt)
-        segs = list(raw_segments)
+        opts = options or {}
+        model = WhisperModel(model_id, **{k: opts[k] for k in FASTER_WHISPER_MODEL_OPTIONS
+                                          if k in opts})
+        runner = model
+        if "batch_size" in opts:
+            from faster_whisper import BatchedInferencePipeline
+            runner = BatchedInferencePipeline(model=model)
+        raw_segments, info = runner.transcribe(
+            audio_path, language=language, initial_prompt=zh_prompt,
+            **{k: opts[k] for k in FASTER_WHISPER_CALL_OPTIONS if k in opts})
+        segs = []
+        for s in raw_segments:   # a generator: each segment arrives as it is decoded
+            segs.append(s)
+            if _active_progress is not None:
+                _active_progress.report(s.end)
         text = " ".join(s.text.strip() for s in segs)
         dur = segs[-1].end if segs else 0.0
         segments = None
@@ -1454,17 +1906,18 @@ def _run_backend(backend, audio_path, language, model_name=None, want_segments=F
 def transcribe_audio(audio_path, backend, language=None, model=None,
                      want_segments=False, **options):
     """Transcription plus the post-processing main() caches, as one call, so
-    scripts/asr_eval.py measures exactly what users get. `options` is where
-    backend tuning (VAD, prompt carry-over, hotwords) arrives in v1.0 ③."""
+    scripts/asr_eval.py measures exactly what users get. `options` is backend
+    tuning for measurements (see check_options); main() never passes any."""
     if options:
-        raise TypeError(f"unsupported transcription options: {sorted(options)}")
+        check_options(backend, options)
     t0 = time.monotonic()
     # mlx-whisper / faster-whisper hand over segments for free, and the cached
     # transcript is written one segment per line; whisper-cpp / openai-whisper
     # already emit one line per segment in their .txt.
     ask = want_segments or backend in ("mlx-whisper", "faster-whisper")
     raw_text, duration, lang, segments = _run_backend(
-        backend, audio_path, language, model, want_segments=ask)
+        backend, audio_path, language, model, want_segments=ask,
+        **({"options": options} if options else {}))
     backend_seconds = round(time.monotonic() - t0, 2)
     t1 = time.monotonic()
     collapsed = _collapse_repetitions(raw_text)
@@ -1539,6 +1992,9 @@ def main(argv=None):
                          "(stops the retention_notice field)")
     ap.add_argument("--keep-audio", action="store_true",
                     help="keep the downloaded audio in the cache entry instead of deleting it (URL sources)")
+    ap.add_argument("--no-captions", action="store_true",
+                    help="transcribe the audio even when the YouTube video has captions written "
+                         "by a person (with --force when the source is already cached)")
     ap.add_argument("--doctor", action="store_true",
                     help="diagnose the environment (python, backends, tools, other interpreters, Metal) as JSON")
     ap.add_argument("--format", choices=["txt", "srt", "vtt"], default="txt",
@@ -1580,7 +2036,7 @@ def main(argv=None):
             args.source = new_src
 
     prune_expired()  # no-op unless the user configured a retention
-    key = cache_key(args.source)
+    key = resolve_cache_key(args.source, transcript=True)
     d = cache_dir() / key
     if not args.force:
         meta = load_cached(key)
@@ -1595,6 +2051,9 @@ def main(argv=None):
             if args.keep_audio and not resolve_entry_file(d, "audio"):
                 print("note: --keep-audio ignored on cache hit (transcript already cached; "
                       "re-run with --force to download and keep the audio)", file=sys.stderr)
+            if args.no_captions and meta.get("backend") == CAPTIONS_BACKEND:
+                print("note: --no-captions ignored on cache hit (this transcript came from captions; "
+                      "re-run with --force to transcribe the audio)", file=sys.stderr)
             out = {**public_meta(d, meta), "cache_hit": True}
             cp = context_path_for(d)
             if cp:
@@ -1608,6 +2067,16 @@ def main(argv=None):
     backend = detect_backend()
     if backend is None:
         _maybe_reexec(raw_argv)  # switches interpreter (never returns) if one has a backend
+
+    dl_t0 = time.monotonic()
+    captions = probed = None
+    if not args.no_captions and is_url(args.source) and _canonical_youtube(args.source):
+        with tempfile.TemporaryDirectory(prefix="audio-tldr-cc-", ignore_cleanup_errors=True) as cc_dir:
+            captions, probed = fetch_captions(args.source, args.language, Path(cc_dir))
+    if captions:
+        backend = CAPTIONS_BACKEND
+
+    if backend is None:
         print(INSTALL_GUIDE, file=sys.stderr)
         print("tip: run --doctor to see which interpreters/tools were probed",
               file=sys.stderr)
@@ -1615,26 +2084,43 @@ def main(argv=None):
 
     # Validate the model choice now, before spending minutes on a download that
     # a bad alias/backend combination would only throw away.
-    if backend != "whisper-cpp":
+    if backend not in ("whisper-cpp", CAPTIONS_BACKEND):
         try:
             resolve_model(backend, args.model)
         except ModelAliasError as e:
             print(str(e), file=sys.stderr)
             return 2
 
+    if not captions and not args.model and not os.environ.get("AUDIO_TLDR_MODEL") and _cpu_only(backend, _hardware()):
+        print(f"note: {CPU_ONLY_NOTE}", file=sys.stderr)
+
+    global _active_progress
     title = Path(args.source).stem
     audio_path = args.source
+    audio_seconds = None
     tmpdir = None
     kept_audio = None
     media_url = None
     context = None
-    dl_t0 = time.monotonic()
+    progress = Progress(DOWNLOAD_PREFIX if is_url(args.source) else PROGRESS_PREFIX)
     try:
-        if is_url(args.source):
+        _active_progress = progress.start()
+        if captions:
+            title, context = probed.get("title") or "untitled", ytdlp_context(probed)
+            if args.keep_audio:
+                tmpdir = tempfile.mkdtemp(prefix="audio-tldr-dl-")
+                try:
+                    audio_path = download_audio(args.source, Path(tmpdir), probed)[0]
+                except (DownloadError, OSError, subprocess.SubprocessError) as e:
+                    print(f"warning: could not keep audio ({e}); continuing without it", file=sys.stderr)
+                    args.keep_audio = False
+        elif is_url(args.source):
             tmpdir = tempfile.mkdtemp(prefix="audio-tldr-dl-")
             try:
-                audio_path, title, info = download_audio(args.source, Path(tmpdir))
+                audio_path, title, info = download_audio(args.source, Path(tmpdir),
+                                                         **({"info": probed} if probed else {}))
                 context = ytdlp_context(info)
+                audio_seconds = info.get("duration")
             except DownloadError:
                 resolved = resolve_apple_podcast(args.source)
                 if resolved is None:
@@ -1645,14 +2131,21 @@ def main(argv=None):
                 print("note: Apple Podcasts extractor failed; falling back to the "
                       "episode's public media URL (cache identity stays on the Apple link)",
                       file=sys.stderr)
-                audio_path, dl_title, _ = download_audio(media_url, Path(tmpdir))
+                audio_path, dl_title, dl_info = download_audio(media_url, Path(tmpdir))
                 title = ep_title or dl_title
+                audio_seconds = dl_info.get("duration")
         # Download wall-clock (URL sources only; includes the Apple-fallback retry).
-        download_seconds = round(time.monotonic() - dl_t0, 2) if tmpdir else None
-        res = transcribe_audio(audio_path, backend, args.language, args.model,
-                               want_segments=want_segments)
-        text, duration, lang, segments = (
-            res["raw_text"], res["duration"], res["language"], res["segments"])
+        download_seconds = round(time.monotonic() - dl_t0, 2) if tmpdir or captions else None
+        if captions:
+            res = captions_result(captions, probed)
+        else:
+            if not isinstance(audio_seconds, (int, float)) or audio_seconds <= 0:
+                audio_seconds = probe_seconds(audio_path)
+            progress.stage(PROGRESS_PREFIX, audio_seconds)
+            res = transcribe_audio(audio_path, backend, args.language, args.model,
+                                   want_segments=want_segments)
+        progress.stop()
+        duration, lang, segments = res["duration"], res["language"], res["segments"]
         # Wall-clock of the transcription call only (download/NAS-style side steps
         # excluded), so duration / processing_seconds gives the backend's realtime factor.
         processing_seconds = res["backend_seconds"]
@@ -1677,9 +2170,15 @@ def main(argv=None):
         print(f"backend {backend} failed: {err[:300]}", file=sys.stderr)
         return 2
     except Exception as e:  # backend python API failures (model load, OOM, ...)
+        if isinstance(e, TypeError) and "metadata_errors" in str(e):
+            print(f"backend {backend} failed: {e}\n{AV_FIX.format(python=sys.executable)}",
+                  file=sys.stderr)
+            return 3
         print(f"backend {backend} failed: {e}", file=sys.stderr)
         return 2
     finally:
+        progress.stop()
+        _active_progress = None
         if tmpdir:
             shutil.rmtree(tmpdir, ignore_errors=True)
 
@@ -1693,6 +2192,11 @@ def main(argv=None):
     d.mkdir(parents=True, exist_ok=True)
     t_path = d / "transcript.txt"
     remove_correction_files(d)
+    for name in ("srt", "vtt", "segments"):  # they belong to the transcript being replaced
+        try:
+            (d / ENTRY_FILES[name]).unlink(missing_ok=True)
+        except OSError as e:
+            print(f"warning: could not remove the old {ENTRY_FILES[name]}: {e}", file=sys.stderr)
     t_path.write_text(text, encoding="utf-8")
     if context:
         # Only a fresh fetch replaces it: a --force re-run that found nothing
@@ -1704,7 +2208,7 @@ def main(argv=None):
             print(f"warning: could not save source details ({e}); continuing without them",
                   file=sys.stderr)
     write_acc = time.monotonic() - w_t0
-    model_used = (os.environ.get("AUDIO_TLDR_WHISPER_CPP_MODEL", "")
+    model_used = None if captions else (os.environ.get("AUDIO_TLDR_WHISPER_CPP_MODEL", "")
                   if backend == "whisper-cpp" else resolve_model(backend, args.model))
     meta = {"transcript_path": str(t_path), "title": title, "duration": duration,
             "processing_seconds": processing_seconds,
@@ -1720,20 +2224,21 @@ def main(argv=None):
         meta["audio_path"] = str(kept_audio)
 
     sub_error = None
-    if want_segments:
+    if want_segments or captions:
         if segments:
             # Cache the raw (pre-OpenCC) segments once — a later request for the
             # *other* subtitle format reformats from this instead of re-transcribing.
             w_t1 = time.monotonic()
             seg_path = d / "segments.json"
             seg_path.write_text(json.dumps(segments))
-            zh_segments = res["display_segments"]
-            content = format_srt(zh_segments) if args.format == "srt" else format_vtt(zh_segments)
-            sub_path = d / f"transcript.{args.format}"
-            sub_path.write_text(content, encoding="utf-8")
-            write_acc += time.monotonic() - w_t1
             meta["segments_path"] = str(seg_path)
-            meta[f"{args.format}_path"] = str(sub_path)
+            if want_segments:
+                zh_segments = res["display_segments"]
+                content = format_srt(zh_segments) if args.format == "srt" else format_vtt(zh_segments)
+                sub_path = d / f"transcript.{args.format}"
+                sub_path.write_text(content, encoding="utf-8")
+                meta[f"{args.format}_path"] = str(sub_path)
+            write_acc += time.monotonic() - w_t1
         else:
             sub_error = (
                 f"backend {backend} does not provide segment-level timestamps needed for "

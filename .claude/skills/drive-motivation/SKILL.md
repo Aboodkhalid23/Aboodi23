@@ -1,10 +1,10 @@
 ---
 name: drive-motivation
-description: 'Design motivation systems using Autonomy, Mastery, and Purpose (AMP) for products and teams. Use when the user mentions "intrinsic motivation", "gamification isnt working", "rewards arent working", "autonomy", "mastery", "purpose-driven", "my team is disengaged", or "how do I motivate people". Also trigger when designing onboarding progression, fixing broken gamification, or building team structures that sustain high performance. Covers why carrot-and-stick fails and how to build progress systems. For habit-forming product loops, see hooked-ux. For retention behavior design, see improve-retention.'
+description: 'Load before you design or judge a bonus, commission or reward plan, revive a disengaged team, or fix failing points and badges, even with all the facts given. Use for "the bonus backfired" or "motivate people without paying more". For daily-habit product loops, see hooked-ux.'
 license: MIT
 metadata:
   author: wondelai
-  version: "1.4.0"
+  version: "1.6.1"
 ---
 
 # Drive Motivation Framework
@@ -13,25 +13,42 @@ Design motivation systems for products, teams, and organizations using the scien
 
 ## Core Principle
 
-**The secret to high performance isn't rewards and punishment — it's the deeply human need to direct our own lives, learn and create new things, and do better for ourselves and our world.** For any task requiring even rudimentary cognitive effort, external rewards either don't work or actively worsen performance. Intrinsic motivation — Autonomy, Mastery, Purpose (AMP) — drives lasting engagement.
+**The secret to high performance isn't rewards and punishment — it's the deeply human need to direct our own lives, learn and create new things, and do better for ourselves and our world.** Pink's claim is that for any task requiring even rudimentary cognitive effort, "if-then" rewards either don't work or do harm. A 40-year meta-analysis (Cerasoli, Nicklin & Ford, 2014) narrows it: incentives predict quantity better, intrinsic motivation predicts quality better, and the two can coexist. Intrinsic motivation — Autonomy, Mastery, Purpose (AMP) — drives lasting engagement.
+
+## Working a Case
+
+Work through this before you write. Use the user's own words for things, and explain any term of the framework you use.
+
+1. **Set the lengths first.** Plan the whole reply at about 85% of the user's limit, tables and drafts included, and each draft at 85% of its own limit. Subject line, heading, sign-off and any passage to be read aloud count too. A 100-word text is about six short sentences. Decide now what to leave out: side points and repeated figures go, sums and answers to what was asked stay.
+2. **Recount the result.** Separate what is counted (activity) from what is wanted (work that is right and useful). Take out failures and rework, then compare before and after over periods of equal length. Call the remainder only what the records show.
+3. **Split the people.** Look at output, quality, pay and departures by group and by person. An average hides the group that is leaving and the one that is still doing good work.
+4. **Look for plain causes first.** Unequal pay for the same work, waiting for approval, missing tools, no feedback, work too hard or too easy. Praise and prizes on top of an unfairness read as an insult. Include what the user or their boss does that causes the problem.
+5. **Test what the user believes.** Check each claim against their own figures, and read any rule or contract they quote word by word: it may ask for less, or for something else, than they think. Correct them near the top, with the evidence.
+6. **Keep cause and clue apart.** Name the other explanations: season, normal turnover, newer people having had less time to leave. A few comments are a clue, and a survey speaks only for those it asked. Say what to check first. Hold drafts to the same standard as the analysis.
+7. **Judge each reward by the work.** Where work is routine and errors are easy to see, a reward that is working can stay. Where it takes judgement or faults show late, take the reward off, and don't move it to another measure people can shape. Give each proposal on the table a clear yes or no with its reason.
+8. **Follow the money.** Cost the full period, with taxes and other pay-linked costs, and say if it recurs. Taking a reward away is a pay cut for whoever earned it: show who gains, who loses and how much, and who tells them privately and when. Say what the plan still leaves unfair.
+9. **Follow the hours.** Add up time before and after, and price every new task, including helping and checking. Ask who carries the extra load now, and what stops if they give up. Keep the most that could be saved apart from what your plan saves.
+10. **Fit the help to the person.** Someone bored, someone lost and someone blocked need different things. Leave alone whoever is fine. Ask a struggling person before you involve a colleague. Keep confidences out of every text others will see, and act before any date they make urgent.
+11. **Make the dates work.** Start free fixes now, unless something must come first. Respect notice periods. Changes take weeks to show, so work out the pace needed after that delay and say if the target may still be missed. Use a baseline that exists already or can be measured before the start.
+12. **Set levels that warn in time.** Two or three numbers, each with a level, a date and what happens if it is missed. Use rates, not counts, when the amount of work or checking changes. Add what to do if the decision maker says no.
+13. **Write drafts that stand alone.** To a decision maker: start from what they have said, then the strongest before-and-after figure, the cost of doing nothing, the price and one clear request. To staff or users: what changes, for whom, from when, with exact amounts. Own the mistake, blame the scheme and not the people, name nobody as good or bad, and promise only what is decided.
+
+**Before sending:** redo each sum. Explain every figure where it first appears. Check that each person, date, quote and condition in the material is dealt with or left out on purpose. Check that drafts, plan and tables agree. Then shorten any draft that looks close to its limit.
 
 ## Scoring
 
-**Goal: 10/10.** Score any motivation system (product features, team incentives, gamification, engagement loops) against the [Quick Diagnostic](#quick-diagnostic): start at 5, add 1 for each of the first five rows answered "yes," then **subtract 2 if the sixth row is also "yes"** — an "if-then" reward doing the motivating crowds out the rest. Bands:
+**Goal: 10/10.** Score any motivation system (product features, team incentives, gamification, engagement loops) against the [Quick Diagnostic](#quick-diagnostic): `score = 2 × (rows 1-5 answered "yes")`, then **subtract 2 if row six is "no"** (floor 0) — an "if-then" reward doing the motivating crowds out the rest. Bands:
 
 - **9-10** — autonomy, mastery, and purpose all present; no if-then crowding-out.
-- **5-6** — one pillar carries the system; the other two are weak or extrinsic.
-- **≤3** — relies on rewards, mandates, or controlling behaviors; intrinsic motivation absent.
+- **7-8** — one gap: a single failed row, or an if-then reward sitting on top of a sound system.
+- **5-6** — some pillars carry the system; others are weak or extrinsic.
+- **≤4** — relies on rewards, mandates, or controlling behaviors; intrinsic motivation absent.
 
-Always state the current score, which diagnostic rows failed, and the specific fixes to reach 10/10.
+When the user asked for a score, a rating or an audit, state the current score, which diagnostic rows failed, and the specific fixes to reach 10/10, in plain words. For any other request, use the score to check your own work.
 
 ## Motivation 1.0, 2.0, and 3.0
 
-| Version | Core Assumption | Approach | Era |
-|---------|----------------|----------|-----|
-| **1.0** | Humans are biological | Survival drives | Pre-industrial |
-| **2.0** | Humans respond to rewards/punishments | Carrot and stick | Industrial age |
-| **3.0** | Humans seek autonomy, mastery, purpose | Intrinsic motivation | Knowledge economy |
+Pink's shorthand: 1.0 is survival, 2.0 is carrot and stick, 3.0 is autonomy, mastery and purpose.
 
 ### The Seven Deadly Flaws of Extrinsic Rewards
 
@@ -39,7 +56,7 @@ Always state the current score, which diagnostic rows failed, and the specific f
 
 | Flaw | Mechanism | Example |
 |------|-----------|---------|
-| **1. Extinguish intrinsic motivation** | Turns play into work | Kids paid to draw stopped drawing when payments stopped |
+| **1. Extinguish intrinsic motivation** | Turns play into work | Children promised a certificate for drawing later drew about half as much |
 | **2. Diminish performance** | Narrow focus, reduce creativity | Candle problem: rewarded group performed worse |
 | **3. Crush creativity** | Reward focus replaces exploration | Commissioned art rated less creative |
 | **4. Crowd out good behavior** | Financial framing replaces moral framing | Day-care late fee: lateness increased (became a "service") |
@@ -47,7 +64,7 @@ Always state the current score, which diagnostic rows failed, and the specific f
 | **6. Become addictive** | Bigger rewards needed over time | Last year's bonus = this year's expectation |
 | **7. Foster short-term thinking** | Optimize for the reward period | Quarterly bonuses → quarterly thinking |
 
-**The boundary:** extrinsic rewards work only for routine, algorithmic tasks with no intrinsic interest. For creative work, complex problem-solving, or long-term engagement, they backfire.
+**The boundary:** if-then rewards suit routine, algorithmic tasks with little intrinsic interest, where volume is the goal. For creative work, complex problem-solving, or long-term engagement they risk lower quality and lost interest; the tighter the reward is tied to the result, the stronger the crowding-out.
 
 See [references/extrinsic-rewards.md](references/extrinsic-rewards.md) when a reward or incentive scheme is backfiring — the named studies behind each flaw and a decision rule for when rewards are safe to use.
 
@@ -94,7 +111,7 @@ See [references/autonomy.md](references/autonomy.md) when designing onboarding, 
 
 | Context | Mastery Design | Example |
 |---------|---------------|---------|
-| **Progress** | Visible skill development | GitHub contribution graph, Duolingo levels |
+| **Progress** | Visible skill development | GitHub contribution graph, Duolingo learning path |
 | **Difficulty** | Adaptive challenge | Games that adjust to player skill |
 | **Feedback** | Immediate, clear signals | Grammarly real-time writing analysis |
 
@@ -110,7 +127,7 @@ See [references/mastery.md](references/mastery.md) when designing progress, diff
 
 | Expression | How It Manifests | Example |
 |-----------|-----------------|---------|
-| **Goals** | Purpose-driven objectives | TOMS: every purchase helps a person in need |
+| **Goals** | Purpose-driven objectives | TOMS: a share of profits funds community grants |
 | **Words** | Language of purpose, not profit | "Associates" not "employees", "community" not "users" |
 | **Policies** | Actions that demonstrate purpose | Patagonia: "Don't Buy This Jacket" |
 
@@ -136,7 +153,7 @@ See [references/purpose.md](references/purpose.md) when wiring impact, community
 | **Mastery** | Points for everything, trivial badges | Skill-based progression, meaningful milestones |
 | **Purpose** | Pointless competition, discouraging leaderboards | Community contribution, personal growth |
 
-**Example — Duolingo:** autonomy (choose language, pace, topics), mastery (adaptive difficulty, skill levels), purpose ("learn a language to connect with people"). Caution: streaks can shift from intrinsic mastery to extrinsic loss aversion.
+**Example — Duolingo:** autonomy (choose language and pace; topic order is fixed since the 2022 linear path), mastery (adaptive difficulty, visible progress along the path), purpose ("learn a language to connect with people"). Caution: streaks can shift from intrinsic mastery to extrinsic loss aversion.
 
 ### Team Motivation
 
@@ -148,7 +165,7 @@ See [references/purpose.md](references/purpose.md) when wiring impact, community
 
 ### Compensation and Incentives
 
-Pay people enough to take money off the table — fair, ideally above-market — then focus on AMP; beyond "enough," more money doesn't increase motivation. Prefer "now-that" rewards (unexpected recognition after the fact: "You hit target! Here's a bonus.") over "if-then" rewards ("If you hit target, you get a bonus"), which create pressure and short-term thinking.
+Pay people enough to take money off the table, then focus on AMP. Enough means fair against the market and fair between colleagues who do the same work. Until both hold, fix pay before anything else. For work that takes judgement, prefer "now-that" rewards (unexpected recognition after the fact: "You hit target! Here's a bonus.") over "if-then" rewards ("If you hit target, you get a bonus"), which create pressure and short-term thinking. A "now-that" reward given on a schedule becomes expected and works like an "if-then" one.
 
 See [references/applications.md](references/applications.md) when applying AMP to a concrete gamification, team-management, or compensation design — worked examples and escalation tables.
 
@@ -173,7 +190,7 @@ See [references/type-i.md](references/type-i.md) when shifting a team or user ba
 | **Same challenge for everyone** | No flow — boredom or anxiety | Adaptive difficulty matching |
 | **No visible progress** | Mastery is invisible | Progress indicators, skill tracking |
 | **Missing "why"** | Actions feel meaningless | Connect every feature to purpose |
-| **If-then bonuses** | Short-term thinking, gaming | Pay fairly; use "now-that" rewards; focus on AMP |
+| **If-then bonuses on work that takes judgement** | Short-term thinking, gaming | Pay fairly; use "now-that" rewards; focus on AMP |
 
 ## Quick Diagnostic
 
@@ -186,9 +203,11 @@ Audit any motivation system:
 | Is challenge matched to skill? | Boredom or anxiety | Implement adaptive difficulty |
 | Is there immediate feedback? | Can't improve | Add real-time response to actions |
 | Does the user know WHY this matters? | No purpose | Connect to mission, show impact |
-| Are we using "if-then" rewards? | Extrinsic crowding-out | Switch to "now-that" or intrinsic design |
+| Is the system free of "if-then" rewards, except on routine work with visible errors? | Extrinsic crowding-out | Switch to "now-that" or intrinsic design |
 
 ## Further Reading
+
+*Disclosure by the publisher, Wondel.ai: the Amazon links below are paid links. As an Amazon Associate I earn from qualifying purchases. When you give one to the user, say that it is a paid link.*
 
 Based on Daniel Pink's research on motivation science:
 
